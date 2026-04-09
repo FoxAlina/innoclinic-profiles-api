@@ -217,6 +217,10 @@ public class ApiDbContext : DbContext, IApiDbContext
                 .HasDatabaseName("IX_UserRoles_Id");
         });
 
+        modelBuilder.Entity<User>().ToTable(t => t.ExcludeFromMigrations());
+        modelBuilder.Entity<Role>().ToTable(t => t.ExcludeFromMigrations());
+        modelBuilder.Entity<UserRole>().ToTable(t => t.ExcludeFromMigrations());
+
         base.OnModelCreating(modelBuilder);
     }
 }

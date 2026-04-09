@@ -39,7 +39,7 @@ public class ApiDbContext : DbContext, IApiDbContext
 
             entity.HasIndex(e => e.Id)
                 .IsUnique()
-                .HasDatabaseName("IX_UserRoles_Id");
+                .HasDatabaseName("IX_DoctorOffices_Id");
         });
 
         modelBuilder.Entity<DoctorProfile>(entity =>
@@ -76,7 +76,7 @@ public class ApiDbContext : DbContext, IApiDbContext
 
             entity.HasIndex(e => e.Id)
                 .IsUnique()
-                .HasDatabaseName("IX_UserRoles_Id");
+                .HasDatabaseName("IX_DoctorProfiles_Id");
         });
 
         modelBuilder.Entity<DoctorSpecialization>(entity =>
@@ -94,7 +94,7 @@ public class ApiDbContext : DbContext, IApiDbContext
 
             entity.HasIndex(e => e.Id)
                 .IsUnique()
-                .HasDatabaseName("IX_UserRoles_Id");
+                .HasDatabaseName("IX_DoctorSpecializations_Id");
         });
 
         modelBuilder.Entity<PatientProfile>(entity =>
@@ -131,7 +131,7 @@ public class ApiDbContext : DbContext, IApiDbContext
 
             entity.HasIndex(e => e.Id)
                 .IsUnique()
-                .HasDatabaseName("IX_UserRoles_Id");
+                .HasDatabaseName("IX_PatientProfiles_Id");
         });
 
         modelBuilder.Entity<ProfileOffice>(entity =>
@@ -148,6 +148,10 @@ public class ApiDbContext : DbContext, IApiDbContext
 
             entity.Property(e => e.CreateDateTime)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasIndex(e => e.Id)
+                .IsUnique()
+                .HasDatabaseName("IX_ProfileOffices_Id");
         });
 
         modelBuilder.Entity<User>(entity =>

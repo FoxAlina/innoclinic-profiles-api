@@ -22,107 +22,37 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.DoctorOffice", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("CreateDateTime")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                    b.Property<Guid>("CreatorUserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("DeleteDateTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("DoctorProfileId")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<Guid>("OfficeId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("UpdateDateTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DoctorProfileId");
-
-                    b.HasIndex("Id")
-                        .IsUnique()
-                        .HasDatabaseName("IX_DoctorOffices_Id");
-
-                    b.HasIndex("OfficeId");
-
-                    b.ToTable("DoctorOffices");
-                });
-
             modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.DoctorProfile", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime>("CareerStartYear")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("CreateDateTime")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatorUserId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("timestamp with time zone");
-
                     b.Property<DateTimeOffset?>("DeleteDateTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<Guid>("GeneralProfileId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("MiddleName")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset?>("UpdateDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Id")
-                        .IsUnique()
-                        .HasDatabaseName("IX_DoctorProfiles_Id");
+                    b.HasIndex("GeneralProfileId")
+                        .IsUnique();
 
                     b.ToTable("DoctorProfiles");
                 });
@@ -144,7 +74,7 @@ namespace InnoclinicProfiles.Persistence.Migrations
                     b.Property<DateTimeOffset?>("DeleteDateTime")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("DoctorProfileId")
+                    b.Property<Guid>("DoctorProfileId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsDeleted")
@@ -171,7 +101,7 @@ namespace InnoclinicProfiles.Persistence.Migrations
                     b.ToTable("DoctorSpecializations");
                 });
 
-            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.PatientProfile", b =>
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.GeneralProfile", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -184,9 +114,6 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
                     b.Property<Guid>("CreatorUserId")
                         .HasColumnType("uuid");
-
-                    b.Property<DateTime>("DateOfBirth")
-                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset?>("DeleteDateTime")
                         .HasColumnType("timestamp with time zone");
@@ -220,6 +147,9 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<int>("ProfileType")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset?>("UpdateDateTime")
                         .HasColumnType("timestamp with time zone");
 
@@ -227,12 +157,12 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
                     b.HasIndex("Id")
                         .IsUnique()
-                        .HasDatabaseName("IX_PatientProfiles_Id");
+                        .HasDatabaseName("IX_GeneralProfiles_Id");
 
-                    b.ToTable("PatientProfiles");
+                    b.ToTable("GeneralProfile");
                 });
 
-            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.ProfileOffice", b =>
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.Office", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -240,13 +170,10 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
                     b.Property<string>("Address")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("CreateDateTime")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatorUserId")
                         .HasColumnType("uuid");
@@ -259,22 +186,62 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)");
+                        .HasColumnType("text");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset?>("UpdateDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Id")
-                        .IsUnique()
-                        .HasDatabaseName("IX_ProfileOffices_Id");
-
-                    b.ToTable("ProfileOffices");
+                    b.ToTable("Offices", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
                 });
 
-            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.Role", b =>
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.PatientProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreateDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateOfBirth")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeleteDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GeneralProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("UpdateDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GeneralProfileId")
+                        .IsUnique();
+
+                    b.ToTable("PatientProfiles");
+                });
+
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.ProfileOffice", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -291,24 +258,91 @@ namespace InnoclinicProfiles.Persistence.Migrations
                     b.Property<DateTimeOffset?>("DeleteDateTime")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("GeneralProfileId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
-                    b.Property<string>("RoleName")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                    b.Property<Guid>("OfficeId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset?>("UpdateDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RoleName")
+                    b.HasIndex("GeneralProfileId");
+
+                    b.HasIndex("Id")
                         .IsUnique()
-                        .HasDatabaseName("IX_Roles_Name");
+                        .HasDatabaseName("IX_DoctorOffices_Id");
+
+                    b.HasIndex("OfficeId");
+
+                    b.ToTable("ProfileOffices");
+                });
+
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.ReceptionistProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreateDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("DeleteDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GeneralProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset?>("UpdateDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GeneralProfileId")
+                        .IsUnique();
+
+                    b.ToTable("ReceptionistProfiles");
+                });
+
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreateDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("DeleteDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("RoleName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdateDateTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
 
                     b.ToTable("Roles", t =>
                         {
@@ -323,9 +357,7 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreateDateTime")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatorUserId")
                         .HasColumnType("uuid");
@@ -335,23 +367,18 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("text");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("text");
 
                     b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
+                        .HasColumnType("boolean");
 
                     b.Property<string>("LastName")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasColumnType("text");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -361,10 +388,6 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("Email")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Users_Email");
 
                     b.ToTable("Users", t =>
                         {
@@ -379,9 +402,7 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreateDateTime")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatorUserId")
                         .HasColumnType("uuid");
@@ -390,9 +411,7 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
+                        .HasColumnType("boolean");
 
                     b.Property<Guid>("RoleId")
                         .HasColumnType("uuid");
@@ -405,10 +424,6 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Id")
-                        .IsUnique()
-                        .HasDatabaseName("IX_UserRoles_Id");
-
                     b.HasIndex("RoleId");
 
                     b.HasIndex("UserId");
@@ -419,30 +434,67 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.DoctorOffice", b =>
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.DoctorProfile", b =>
                 {
-                    b.HasOne("InnoclinicProfiles.Domain.Entities.DoctorProfile", "DoctorProfile")
-                        .WithMany("DoctorOffices")
-                        .HasForeignKey("DoctorProfileId")
+                    b.HasOne("InnoclinicProfiles.Domain.Entities.GeneralProfile", "GeneralProfile")
+                        .WithOne("DoctorProfile")
+                        .HasForeignKey("InnoclinicProfiles.Domain.Entities.DoctorProfile", "GeneralProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("InnoclinicProfiles.Domain.Entities.ProfileOffice", "Office")
-                        .WithMany("DoctorOffices")
-                        .HasForeignKey("OfficeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("DoctorProfile");
-
-                    b.Navigation("Office");
+                    b.Navigation("GeneralProfile");
                 });
 
             modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.DoctorSpecialization", b =>
                 {
-                    b.HasOne("InnoclinicProfiles.Domain.Entities.DoctorProfile", null)
+                    b.HasOne("InnoclinicProfiles.Domain.Entities.DoctorProfile", "DoctorProfile")
                         .WithMany("Specializations")
-                        .HasForeignKey("DoctorProfileId");
+                        .HasForeignKey("DoctorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DoctorProfile");
+                });
+
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.PatientProfile", b =>
+                {
+                    b.HasOne("InnoclinicProfiles.Domain.Entities.GeneralProfile", "GeneralProfile")
+                        .WithOne("PatientProfile")
+                        .HasForeignKey("InnoclinicProfiles.Domain.Entities.PatientProfile", "GeneralProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GeneralProfile");
+                });
+
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.ProfileOffice", b =>
+                {
+                    b.HasOne("InnoclinicProfiles.Domain.Entities.GeneralProfile", "GeneralProfile")
+                        .WithMany("Offices")
+                        .HasForeignKey("GeneralProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InnoclinicProfiles.Domain.Entities.Office", "Office")
+                        .WithMany("ProfileOffices")
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GeneralProfile");
+
+                    b.Navigation("Office");
+                });
+
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.ReceptionistProfile", b =>
+                {
+                    b.HasOne("InnoclinicProfiles.Domain.Entities.GeneralProfile", "GeneralProfile")
+                        .WithOne("ReceptionistProfile")
+                        .HasForeignKey("InnoclinicProfiles.Domain.Entities.ReceptionistProfile", "GeneralProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GeneralProfile");
                 });
 
             modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.UserRole", b =>
@@ -466,14 +518,23 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
             modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.DoctorProfile", b =>
                 {
-                    b.Navigation("DoctorOffices");
-
                     b.Navigation("Specializations");
                 });
 
-            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.ProfileOffice", b =>
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.GeneralProfile", b =>
                 {
-                    b.Navigation("DoctorOffices");
+                    b.Navigation("DoctorProfile");
+
+                    b.Navigation("Offices");
+
+                    b.Navigation("PatientProfile");
+
+                    b.Navigation("ReceptionistProfile");
+                });
+
+            modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.Office", b =>
+                {
+                    b.Navigation("ProfileOffices");
                 });
 
             modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.Role", b =>

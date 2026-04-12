@@ -4,8 +4,8 @@ namespace InnoclinicProfiles.Domain.Entities;
 
 public class ProfileOffice : BaseEntity
 {
-    public string Name { get; set; } = string.Empty;
-    public string Address { get; set; }
-
-    public List<DoctorOffice> DoctorOffices { get; set; }
+    public Office? Office { get; set; }
+    public Guid OfficeId { get; set; }
+    public GeneralProfile? GeneralProfile { get; set; }
+    public Guid GeneralProfileId { get; set; }
 }

@@ -6,14 +6,16 @@ namespace InnoclinicProfiles.Application.Interfaces;
 
 public interface IApiDbContext : IDisposable
 {
-    public DbSet<DoctorOffice> DoctorOffices { get; }
-    public DbSet<DoctorProfile> DoctorProfiles { get; }
-    public DbSet<DoctorSpecialization> DoctorSpecializations { get; }
-    public DbSet<PatientProfile> PatientProfiles { get; }
-    public DbSet<ProfileOffice> ProfileOffices { get; }
-    public DbSet<User> Users { get; }
-    public DbSet<UserRole> UserRoles { get; }
-    public DbSet<Role> Roles { get; }
+    public DbSet<Office> Offices { get; set; }
+    public DbSet<ProfileOffice> ProfileOffices { get; set; }
+    public DbSet<DoctorProfile> DoctorProfiles { get; set; }
+    public DbSet<DoctorSpecialization> DoctorSpecializations { get; set; }
+    public DbSet<PatientProfile> PatientProfiles { get; set; }
+    public DbSet<ReceptionistProfile> ReceptionistProfiles { get; set; }
+    public DbSet<User> Users { get; set; }
+    public DbSet<UserRole> UserRoles { get; set; }
+    public DbSet<Role> Roles { get; set; }
+
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     public ChangeTracker ChangeTracker { get; }
 }

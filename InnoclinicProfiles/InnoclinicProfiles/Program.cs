@@ -1,13 +1,16 @@
 using InnoclinicProfiles.Application.Interfaces;
-using InnoclinicProfiles.Persistence.Context;
+using InnoclinicProfiles.Application.UseCases.Common;
+using InnoclinicProfiles.Infrastructure.Extensions;
+using InnoclinicProfiles.Persistence.Extensions;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
+
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -17,9 +20,16 @@ if (string.IsNullOrEmpty(connectionString))
     throw new InvalidOperationException("Connection string is not found.");
 }
 
-builder.Services.AddDbContext<ApiDbContext>(options => options.UseNpgsql(connectionString));
-builder.Services.AddScoped<IApiDbContext>(provider => provider.GetRequiredService<ApiDbContext>());
+builder.Services.AddDbContext(connectionString)
+    .AddMediatRComponents()
+    .AddRepositories()
+    .AddJwtAuth(builder.Configuration);
 
+builder.Services.AddScoped<IUser, CurrentUser>();
+
+builder.Services.Configure<ApiBehaviorOptions>(options => options.SuppressInferBindingSourcesForParameters = true);
+
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c => {
     c.SwaggerDoc("v1", new OpenApiInfo
     {

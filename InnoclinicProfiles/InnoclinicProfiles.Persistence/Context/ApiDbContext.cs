@@ -16,8 +16,9 @@ public class ApiDbContext : DbContext, IApiDbContext
 
     public DbSet<Office> Offices { get; set; }
     public DbSet<ProfileOffice> ProfileOffices { get; set; }
-    public DbSet<DoctorProfile> DoctorProfiles { get; set; }
     public DbSet<DoctorSpecialization> DoctorSpecializations { get; set; }
+    public DbSet<GeneralProfile> GeneralProfiles { get; set; }
+    public DbSet<DoctorProfile> DoctorProfiles { get; set; }
     public DbSet<PatientProfile> PatientProfiles { get; set; }
     public DbSet<ReceptionistProfile> ReceptionistProfiles { get; set; }
     public DbSet<User> Users { get; set; }

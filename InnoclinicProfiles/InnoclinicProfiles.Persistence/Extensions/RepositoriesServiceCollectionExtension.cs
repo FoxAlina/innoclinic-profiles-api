@@ -1,0 +1,20 @@
+﻿using InnoclinicProfiles.Application.Interfaces.Repositories;
+using InnoclinicProfiles.Persistence.Respositories;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace InnoclinicProfiles.Persistence.Extensions;
+
+public static class RepositoriesServiceCollectionExtension
+{
+    public static IServiceCollection AddRepositories(this IServiceCollection serviceCollection)
+    {
+        serviceCollection.AddScoped<IGeneralProfileRepository, GeneralProfileRepository>();
+        serviceCollection.AddScoped<IDoctorProfileRepository, DoctorProfileRepository>();
+
+
+        serviceCollection.AddScoped<IUserRepository, UserRepository>();
+        serviceCollection.AddScoped<IUserRoleRepository, UserRoleRepository>();
+
+        return serviceCollection;
+    }
+}

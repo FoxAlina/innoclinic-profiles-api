@@ -22,9 +22,19 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
         return await _dbContext.DoctorProfiles.ToListAsync();
     }
 
+    public async Task<DoctorProfile?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.DoctorProfiles.FirstOrDefaultAsync(o => o.GeneralProfile.Email == email, cancellationToken: cancellationToken);
+    }
+
     public async Task<DoctorProfile?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.DoctorProfiles.FirstOrDefaultAsync(o => o.Id == id);
+        return await _dbContext.DoctorProfiles.FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
+    }
+
+    public async Task<GeneralProfile?> GetGeneralProfileByDoctorIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.GeneralProfiles.FirstOrDefaultAsync(g => g.DoctorProfile != null && g.DoctorProfile.Id == id, cancellationToken: cancellationToken);
     }
 
     public void Insert(DoctorProfile doctorProfile)

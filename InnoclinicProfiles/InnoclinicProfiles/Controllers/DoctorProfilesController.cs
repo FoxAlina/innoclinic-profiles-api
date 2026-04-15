@@ -1,9 +1,9 @@
-﻿using InnoclinicProfiles.Application.UseCases.Profiles.Commands.ChangeStatus;
-using InnoclinicProfiles.Application.UseCases.Profiles.Commands.CreateOffice;
-using InnoclinicProfiles.Application.UseCases.Profiles.Commands.DeleteOffice;
-using InnoclinicProfiles.Application.UseCases.Profiles.Commands.EditOffice;
-using InnoclinicProfiles.Application.UseCases.Profiles.Queries.GetOffice;
-using InnoclinicProfiles.Application.UseCases.Profiles.Queries.GetOfficesList;
+﻿using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.ChangeStatus;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateGeneralProfile;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.DeleteGeneralProfile;
+using InnoclinicProfiles.Application.UseCases.GeneralProfiles.Commands.EditGeneralProfile;
+using InnoclinicProfiles.Application.UseCases.GeneralProfiles.Queries.GetGeneralProfile;
+using InnoclinicProfiles.Application.UseCases.GeneralProfiles.Queries.GetGeneralProfilesList;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -54,11 +54,11 @@ public class DoctorProfilesController : ControllerBase
         return BadRequest(response);
     }
 
-    [HttpPost("create-general-profile")]
+    [HttpPost("create-doctor-profile")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> CreateGeneralProfile([FromBody] CreateGeneralProfileCommand command)
+    public async Task<IActionResult> CreateGeneralProfile([FromBody] CreateDoctorProfileCommand command)
     {
         if (command is null) return BadRequest();
 
@@ -90,11 +90,11 @@ public class DoctorProfilesController : ControllerBase
         return BadRequest(response);
     }
 
-    [HttpPost("change-status/{id}")]
+    [HttpPost("change-doctor-profile-status/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> ChangeStatus(ChangeOfficeStatusCommand command)
+    public async Task<IActionResult> ChangeStatus(ChangeDoctorProfileStatusCommand command)
     {
         if (command is null) return BadRequest();
 
@@ -108,11 +108,11 @@ public class DoctorProfilesController : ControllerBase
         return BadRequest(response);
     }
 
-    [HttpDelete("delete-office/{id}")]
+    [HttpDelete("delete-doctor-profile/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> DeleteOffice(DeleteGeneralProfileCommand command)
+    public async Task<IActionResult> DeleteDoctorProfile(DeleteDoctorProfileCommand command)
     {
         if (command is null) return BadRequest();
 

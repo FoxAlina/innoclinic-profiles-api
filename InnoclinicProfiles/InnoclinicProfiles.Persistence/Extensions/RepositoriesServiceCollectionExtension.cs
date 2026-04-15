@@ -12,6 +12,7 @@ public static class RepositoriesServiceCollectionExtension
         serviceCollection.AddScoped<IDoctorProfileRepository, DoctorProfileRepository>();
 
 
+        serviceCollection.AddScoped<IOfficeRepository, OfficeRepository>();
         serviceCollection.AddScoped<IUserRepository, UserRepository>();
         serviceCollection.AddScoped<IUserRoleRepository, UserRoleRepository>();
 

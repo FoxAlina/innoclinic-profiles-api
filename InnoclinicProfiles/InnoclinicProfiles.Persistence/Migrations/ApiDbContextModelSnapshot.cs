@@ -150,6 +150,9 @@ namespace InnoclinicProfiles.Persistence.Migrations
                     b.Property<int>("ProfileType")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("Status")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset?>("UpdateDateTime")
                         .HasColumnType("timestamp with time zone");
 
@@ -159,7 +162,7 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_GeneralProfiles_Id");
 
-                    b.ToTable("GeneralProfile");
+                    b.ToTable("GeneralProfiles");
                 });
 
             modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.Office", b =>

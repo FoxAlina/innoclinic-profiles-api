@@ -24,7 +24,8 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
 
     public async Task<DoctorProfile?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.DoctorProfiles.FirstOrDefaultAsync(o => o.GeneralProfile.Email == email, cancellationToken: cancellationToken);
+        //return await _dbContext.DoctorProfiles.FirstOrDefaultAsync(o => o.GeneralProfile.Email == email, cancellationToken: cancellationToken);
+        throw new NotImplementedException();
     }
 
     public async Task<DoctorProfile?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -34,7 +35,8 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
 
     public async Task<GeneralProfile?> GetGeneralProfileByDoctorIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.GeneralProfiles.FirstOrDefaultAsync(g => g.DoctorProfile != null && g.DoctorProfile.Id == id, cancellationToken: cancellationToken);
+        //return await _dbContext.GeneralProfiles.FirstOrDefaultAsync(g => g.DoctorProfile != null && g.DoctorProfile.Id == id, cancellationToken: cancellationToken);
+        throw new NotImplementedException();
     }
 
     public void Insert(DoctorProfile doctorProfile)

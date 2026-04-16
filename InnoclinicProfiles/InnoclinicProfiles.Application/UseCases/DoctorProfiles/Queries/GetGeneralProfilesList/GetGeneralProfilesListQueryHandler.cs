@@ -35,7 +35,7 @@ public class GetGeneralProfilesListQueryHandler : IRequestHandler<GetGeneralProf
             foreach (var doctorProfile in doctorProfileList)
             {
                 //Todo: check loading
-                var profileDto = new ProfileDto(doctorProfile.Id,
+                /*var profileDto = new ProfileDto(doctorProfile.Id,
                     doctorProfile.GeneralProfile.ProfileType,
                     doctorProfile.GeneralProfile.FirstName,
                     doctorProfile.GeneralProfile.MiddleName,
@@ -43,9 +43,9 @@ public class GetGeneralProfilesListQueryHandler : IRequestHandler<GetGeneralProf
                     doctorProfile.GeneralProfile.Email,
                     doctorProfile.GeneralProfile.PhoneNumber,
                     doctorProfile.GeneralProfile.Status,
-                    doctorProfile.CreateDateTime);
+                    doctorProfile.CreateDateTime);*/
 
-                profileDtoList.Add(profileDto);
+                //profileDtoList.Add(profileDto);
             }
 
             response.Data = profileDtoList;

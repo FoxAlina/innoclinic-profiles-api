@@ -1,5 +1,6 @@
 ﻿
 using InnoclinicProfiles.Application.Interfaces;
+using InnoclinicProfiles.Domain.Common;
 using InnoclinicProfiles.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,6 +46,7 @@ public class ApiDbContext : DbContext, IApiDbContext
                 .HasDatabaseName("IX_DoctorOffices_Id");
         });
 
+        modelBuilder.Entity<GeneralProfile>().UseTphMappingStrategy();
         modelBuilder.Entity<GeneralProfile>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -77,11 +79,13 @@ public class ApiDbContext : DbContext, IApiDbContext
             entity.HasIndex(e => e.Id)
                 .IsUnique()
                 .HasDatabaseName("IX_GeneralProfiles_Id");
-
-            entity.HasOne(d => d.DoctorProfile).WithOne(g => g.GeneralProfile).HasForeignKey<DoctorProfile>(d => d.GeneralProfileId);
-            entity.HasOne(d => d.PatientProfile).WithOne(g => g.GeneralProfile).HasForeignKey<PatientProfile>(d => d.GeneralProfileId);
-            entity.HasOne(d => d.ReceptionistProfile).WithOne(g => g.GeneralProfile).HasForeignKey<ReceptionistProfile>(d => d.GeneralProfileId);
         });
+
+        modelBuilder.Entity<GeneralProfile>().HasDiscriminator<ProfileType>("ProfileType")
+            .HasValue<GeneralProfile>(ProfileType.General)
+            .HasValue<DoctorProfile>(ProfileType.Doctor)
+            .HasValue<PatientProfile>(ProfileType.Patient)
+            .HasValue<ReceptionistProfile>(ProfileType.Receptionist);
 
         modelBuilder.Entity<DoctorSpecialization>(entity =>
         {
@@ -103,23 +107,14 @@ public class ApiDbContext : DbContext, IApiDbContext
 
         modelBuilder.Entity<DoctorProfile>(entity =>
         {
-            entity.HasKey(e => e.Id);
-
             entity.Property(e => e.CareerStartYear)
                 .IsRequired();
 
             entity.HasMany(d => d.Specializations).WithOne(s => s.DoctorProfile).HasForeignKey(s => s.DoctorProfileId);
         });
 
-        modelBuilder.Entity<ReceptionistProfile>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-        });
-
         modelBuilder.Entity<PatientProfile>(entity =>
         {
-            entity.HasKey(e => e.Id);
-
             entity.Property(e => e.DateOfBirth)
                 .IsRequired();
         });

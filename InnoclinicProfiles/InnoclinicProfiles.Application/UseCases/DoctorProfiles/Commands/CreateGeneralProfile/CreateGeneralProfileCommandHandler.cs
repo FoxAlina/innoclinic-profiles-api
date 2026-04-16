@@ -45,8 +45,8 @@ public class CreateGeneralProfileCommandHandler : IRequestHandler<CreateDoctorPr
 
             doctorProfile = new DoctorProfile
             {
-                CareerStartYear = request.CareerStartYear,
-                GeneralProfile = generalProfile
+                CareerStartYear = request.CareerStartYear
+                //GeneralProfile = generalProfile
             };
 
             _generalProfileRepository.Insert(generalProfile);

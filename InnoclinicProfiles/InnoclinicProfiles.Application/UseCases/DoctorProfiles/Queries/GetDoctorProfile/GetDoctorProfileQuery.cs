@@ -3,10 +3,10 @@ using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 using MediatR;
 
-namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetGeneralProfile;
+namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetDoctorProfile;
 
-[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Patient)]
-public record GetGeneralProfileQuery 
+[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Doctor)]
+public record GetDoctorProfileQuery 
 (
     Guid Id
 ): IRequest<BaseResponse<ProfileDto>>;

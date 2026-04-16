@@ -24,7 +24,7 @@ public class CreateGeneralProfileCommandHandler : IRequestHandler<CreateGeneralP
             var generalProfile = await _generalProfileRepository.GetByEmailAsync(request.Email);
 
             if (generalProfile != null)
-                throw new OfficeAlreadyExistsException();
+                throw new ProfileAlreadyExistsException();
 
             generalProfile = new GeneralProfile
             {

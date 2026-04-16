@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.ChangeStatus;
 
-[AuthorizeRoles(Domain.Common.UserRoles.Admin)]
+[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Doctor)]
 public record ChangeDoctorProfileStatusCommand : IRequest<BaseResponse<ProfileDto>>
 {
     [FromRoute(Name = "id")]

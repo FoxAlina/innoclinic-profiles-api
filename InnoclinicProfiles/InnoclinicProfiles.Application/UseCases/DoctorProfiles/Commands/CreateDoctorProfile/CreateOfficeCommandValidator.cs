@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 
-namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateGeneralProfile;
+namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateDoctorProfile;
 
 public class CreateOfficeCommandValidator : AbstractValidator<CreateDoctorProfileCommand>
 {

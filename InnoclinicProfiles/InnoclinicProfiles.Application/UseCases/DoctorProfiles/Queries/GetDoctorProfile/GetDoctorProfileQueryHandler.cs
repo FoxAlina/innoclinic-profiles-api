@@ -5,37 +5,36 @@ using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
-namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetGeneralProfile;
+namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetDoctorProfile;
 
-public class GetGeneralProfileQueryHandler : IRequestHandler<GetGeneralProfileQuery, BaseResponse<ProfileDto>>
+public class GetDoctorProfileQueryHandler : IRequestHandler<GetDoctorProfileQuery, BaseResponse<ProfileDto>>
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
 
-    public GetGeneralProfileQueryHandler(IDoctorProfileRepository doctorProfileRepository)
+    public GetDoctorProfileQueryHandler(IDoctorProfileRepository doctorProfileRepository)
     {
         _doctorProfileRepository = doctorProfileRepository;
     }
 
-    public async Task<BaseResponse<ProfileDto>> Handle(GetGeneralProfileQuery request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<ProfileDto>> Handle(GetDoctorProfileQuery request, CancellationToken cancellationToken)
     {
         var response = new BaseResponse<ProfileDto>();
 
         try
         {
             var doctorProfile = await _doctorProfileRepository.GetByIdAsync(request.Id, cancellationToken);
-            var generalProfile = await _doctorProfileRepository.GetGeneralProfileByDoctorIdAsync(request.Id, cancellationToken);
 
-            if (doctorProfile == null || generalProfile == null)
+            if (doctorProfile == null)
                 throw new DomainException("Doctor profile was not found.");
 
             response.Data = new ProfileDto(doctorProfile.Id,
-                generalProfile.ProfileType,
-                generalProfile.FirstName,
-                generalProfile.MiddleName,
-                generalProfile.LastName,
-                generalProfile.Email,
-                generalProfile.PhoneNumber,
-                generalProfile.Status,
+                doctorProfile.ProfileType,
+                doctorProfile.FirstName,
+                doctorProfile.MiddleName,
+                doctorProfile.LastName,
+                doctorProfile.Email,
+                doctorProfile.PhoneNumber,
+                doctorProfile.Status,
                 doctorProfile.CreateDateTime);
 
             if (response.Data is not null)

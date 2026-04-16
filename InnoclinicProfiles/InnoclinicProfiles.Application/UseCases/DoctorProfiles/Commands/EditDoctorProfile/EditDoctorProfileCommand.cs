@@ -5,9 +5,9 @@ using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.EditGeneralProfile;
+namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.EditDoctorProfile;
 
-[AuthorizeRoles(Domain.Common.UserRoles.Admin)]
+[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Doctor)]
 public record EditDoctorProfileCommand : IRequest<BaseResponse<ProfileDto>>
 {
     [FromRoute(Name = "id")]

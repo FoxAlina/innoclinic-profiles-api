@@ -22,25 +22,23 @@ public class ChangeDoctorProfileStatusCommandHandler : IRequestHandler<ChangeDoc
         try
         {
             var doctorProfile = await _doctorProfileRepository.GetByIdAsync(request.Id, cancellationToken);
-            var generalProfile = await _doctorProfileRepository.GetGeneralProfileByDoctorIdAsync(request.Id, cancellationToken);
-
-            if (doctorProfile == null || generalProfile == null)
+            if (doctorProfile == null)
                 throw new ProfileDoesNotExistException();
 
-            generalProfile.Status = request.StatusDto.Status;
+            doctorProfile.Status = request.StatusDto.Status;
 
             _doctorProfileRepository.Update(doctorProfile);
-            await _doctorProfileRepository.SaveAsync();
+            await _doctorProfileRepository.SaveAsync(cancellationToken);
 
             response.Data = new ProfileDto(
                 doctorProfile.Id,
-                generalProfile.ProfileType,
-                generalProfile.FirstName,
-                generalProfile.MiddleName,
-                generalProfile.LastName,
-                generalProfile.Email,
-                generalProfile.PhoneNumber,
-                generalProfile.Status,
+                doctorProfile.ProfileType,
+                doctorProfile.FirstName,
+                doctorProfile.MiddleName,
+                doctorProfile.LastName,
+                doctorProfile.Email,
+                doctorProfile.PhoneNumber,
+                doctorProfile.Status,
                 doctorProfile.CreateDateTime);
 
             if (response.Data is not null)

@@ -25,7 +25,7 @@ public class GetGeneralProfilesListQueryHandler : IRequestHandler<GetGeneralProf
 
             if (profileList == null)
             {
-                throw new DomainException("Profiles were not found.");
+                throw new DomainException("General profiles were not found.");
             }
 
             response.Data = profileList.ToList();
@@ -33,7 +33,7 @@ public class GetGeneralProfilesListQueryHandler : IRequestHandler<GetGeneralProf
             if (response.Data is not null)
             {
                 response.Succcess = true;
-                response.Message = "Profiles were found successfuly.";
+                response.Message = "General profiles were found successfuly.";
             }
         }
         catch (Exception ex)

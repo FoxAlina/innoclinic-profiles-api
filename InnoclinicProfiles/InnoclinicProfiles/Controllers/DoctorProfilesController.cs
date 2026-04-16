@@ -1,9 +1,9 @@
 ﻿using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.ChangeStatus;
-using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateGeneralProfile;
-using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.DeleteGeneralProfile;
-using InnoclinicProfiles.Application.UseCases.GeneralProfiles.Commands.EditGeneralProfile;
-using InnoclinicProfiles.Application.UseCases.GeneralProfiles.Queries.GetGeneralProfile;
-using InnoclinicProfiles.Application.UseCases.GeneralProfiles.Queries.GetGeneralProfilesList;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateDoctorProfile;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.DeleteDoctorProfile;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.EditDoctorProfile;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetDoctorProfile;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetDoctorProfilesList;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,11 +20,11 @@ public class DoctorProfilesController : ControllerBase
         _mediator = mediator;
     }
 
-    [HttpGet("general-profiles-list")]
+    [HttpGet("doctor-profiles-list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> GetGeneralProfilesList([FromQuery] GetGeneralProfilesListQuery query)
+    public async Task<IActionResult> GetDoctorProfilesList([FromQuery] GetDoctorProfilesListQuery query)
     {
         var response = await _mediator.Send(query);
 
@@ -36,11 +36,11 @@ public class DoctorProfilesController : ControllerBase
         return BadRequest(response);
     }
 
-    [HttpGet("get-general-profile")]
+    [HttpGet("get-doctor-profile")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> GetGeneralProfile([FromQuery] GetGeneralProfileQuery query)
+    public async Task<IActionResult> GetDoctorProfile([FromQuery] GetDoctorProfileQuery query)
     {
         if (query is null) return BadRequest();
 
@@ -58,7 +58,7 @@ public class DoctorProfilesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> CreateGeneralProfile([FromBody] CreateDoctorProfileCommand command)
+    public async Task<IActionResult> CreateDoctorProfile([FromBody] CreateDoctorProfileCommand command)
     {
         if (command is null) return BadRequest();
 
@@ -72,11 +72,11 @@ public class DoctorProfilesController : ControllerBase
         return BadRequest(response);
     }
 
-    [HttpPost("edit-general-profile/{id}")]
+    [HttpPost("edit-doctor-profile/{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> EditGeneralProfile(EditGeneralProfileCommand command)
+    public async Task<IActionResult> EditDoctorProfile(EditDoctorProfileCommand command)
     {
         if (command is null) return BadRequest();
 

@@ -5,19 +5,15 @@ using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
-namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateGeneralProfile;
+namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateDoctorProfile;
 
 public class CreateGeneralProfileCommandHandler : IRequestHandler<CreateDoctorProfileCommand, BaseResponse<ProfileDto>>
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
-    protected readonly IGeneralProfileRepository _generalProfileRepository;
 
-    public CreateGeneralProfileCommandHandler(
-        IDoctorProfileRepository doctorProfileRepository, 
-        IGeneralProfileRepository generalProfileRepository)
+    public CreateGeneralProfileCommandHandler( IDoctorProfileRepository doctorProfileRepository)
     {
         _doctorProfileRepository = doctorProfileRepository;
-        _generalProfileRepository = generalProfileRepository;
     }
 
     public async Task<BaseResponse<ProfileDto>> Handle(CreateDoctorProfileCommand request, CancellationToken cancellationToken)
@@ -27,43 +23,32 @@ public class CreateGeneralProfileCommandHandler : IRequestHandler<CreateDoctorPr
         try
         {
             var doctorProfile = await _doctorProfileRepository.GetByEmailAsync(request.Email, cancellationToken);
-            GeneralProfile? generalProfile = null;
+            
             if (doctorProfile != null)
-                generalProfile = await _doctorProfileRepository.GetGeneralProfileByDoctorIdAsync(doctorProfile.Id, cancellationToken);
+                throw new ProfileAlreadyExistsException();
 
-            if (doctorProfile != null || generalProfile != null)
-                throw new OfficeAlreadyExistsException();
-
-            generalProfile = new GeneralProfile
+            doctorProfile = new DoctorProfile
             {
                 FirstName = request.FirstName,
                 MiddleName = request.MiddleName,
                 LastName = request.LastName,
                 Email = request.Email,
-                PhoneNumber = request.PhoneNumber
-            };
-
-            doctorProfile = new DoctorProfile
-            {
+                PhoneNumber = request.PhoneNumber,
                 CareerStartYear = request.CareerStartYear
-                //GeneralProfile = generalProfile
             };
-
-            _generalProfileRepository.Insert(generalProfile);
-            await _generalProfileRepository.SaveAsync(cancellationToken);
 
             _doctorProfileRepository.Insert(doctorProfile);
             await _doctorProfileRepository.SaveAsync(cancellationToken);
 
             response.Data = new ProfileDto(
                 doctorProfile.Id,
-                generalProfile.ProfileType,
-                generalProfile.FirstName,
-                generalProfile.MiddleName,
-                generalProfile.LastName,
-                generalProfile.Email,
-                generalProfile.PhoneNumber,
-                generalProfile.Status,
+                doctorProfile.ProfileType,
+                doctorProfile.FirstName,
+                doctorProfile.MiddleName,
+                doctorProfile.LastName,
+                doctorProfile.Email,
+                doctorProfile.PhoneNumber,
+                doctorProfile.Status,
                 doctorProfile.CreateDateTime);
 
             if (response.Data is not null)

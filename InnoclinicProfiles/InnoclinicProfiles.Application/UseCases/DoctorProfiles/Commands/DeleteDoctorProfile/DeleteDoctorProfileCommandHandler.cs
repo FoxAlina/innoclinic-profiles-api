@@ -4,19 +4,15 @@ using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
-namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.DeleteGeneralProfile;
+namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.DeleteDoctorProfile;
 
 public class DeleteDoctorProfileCommandHandler : IRequestHandler<DeleteDoctorProfileCommand, BaseResponse<ProfileDto>>
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
-    protected readonly IGeneralProfileRepository _generalProfileRepository;
 
-    public DeleteDoctorProfileCommandHandler(
-        IDoctorProfileRepository doctorProfileRepository,
-        IGeneralProfileRepository generalProfileRepository)
+    public DeleteDoctorProfileCommandHandler(IDoctorProfileRepository doctorProfileRepository)
     {
         _doctorProfileRepository = doctorProfileRepository;
-        _generalProfileRepository = generalProfileRepository;
     }
 
     public async Task<BaseResponse<ProfileDto>> Handle(DeleteDoctorProfileCommand request, CancellationToken cancellationToken)
@@ -26,18 +22,16 @@ public class DeleteDoctorProfileCommandHandler : IRequestHandler<DeleteDoctorPro
         try
         {
             var doctorProfile = await _doctorProfileRepository.GetByIdAsync(request.Id);
-            var generalProfile = await _doctorProfileRepository.GetGeneralProfileByDoctorIdAsync(request.Id);
 
-            if (doctorProfile == null || generalProfile == null)
+            if (doctorProfile == null)
                 throw new ProfileDoesNotExistException();
 
-            await _generalProfileRepository.DeleteAsync(request.Id);
-            await _generalProfileRepository.SaveAsync();
+            await _doctorProfileRepository.DeleteAsync(request.Id);
+            await _doctorProfileRepository.SaveAsync(cancellationToken);
 
             doctorProfile = await _doctorProfileRepository.GetByIdAsync(request.Id);
-            generalProfile = await _doctorProfileRepository.GetGeneralProfileByDoctorIdAsync(request.Id);
 
-            if (doctorProfile is null && generalProfile is null)
+            if (doctorProfile is null)
             {
                 response.Succcess = true;
                 response.Message = "Doctor profile has been deleted successfuly!";

@@ -83,14 +83,14 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                     doctorProfile.CreateDateTime,
                     doctorProfile.CareerStartYear,
                     profileOffices
-                    ?.Where(o => o.Office is not null)
+                    .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,
                         o.Office.Name,
                         o.Office.Address))
                     .ToList(),
                     specializationDoctors
-                    ?.Where(o => o.SpecializationId is not null)
+                    .Where(o => o.SpecializationId is not null)
                     .Select(o => new SpecializationDto(
                         o.Specialization!.Id,
                         o.Specialization.Name))

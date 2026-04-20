@@ -6,5 +6,5 @@ public class Specialization : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
 
-    public List<SpecializationDoctor>? SpecializationDoctors { get; set; }
+    public List<SpecializationDoctor> SpecializationDoctors { get; set; } = new();
 }

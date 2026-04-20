@@ -9,6 +9,6 @@ public class Office : BaseEntity
     public required string PhoneNumber { get; set; }
     public bool Status { get; set; }
 
-    public List<ProfileOffice>? ProfileOffices { get; set; }
+    public List<ProfileOffice> ProfileOffices { get; set; } = new();
 
 }

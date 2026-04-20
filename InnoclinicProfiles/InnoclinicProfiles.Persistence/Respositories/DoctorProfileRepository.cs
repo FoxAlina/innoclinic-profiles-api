@@ -40,17 +40,8 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
             .FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
     }
 
-    public async Task<List<Office>> GetOfficesByDoctorIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<List<Office?>> GetOfficesByDoctorIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        //return await _dbContext.ProfileOffices
-        //    .Where(po => po.GeneralProfileId == id)
-        //    .Join(
-        //        _dbContext.Offices,
-        //        po => po.OfficeId,
-        //        o => o.Id,
-        //        (po, o) => o )
-        //    .ToListAsync(cancellationToken);
-
         return await _dbContext.ProfileOffices
             .Where(po => po.GeneralProfileId == id)
             .Select(po => po.Office)

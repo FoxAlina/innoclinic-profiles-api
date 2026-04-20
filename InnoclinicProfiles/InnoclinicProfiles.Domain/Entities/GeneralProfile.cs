@@ -12,6 +12,6 @@ public class GeneralProfile : BaseEntity
     public string? PhoneNumber { get; set; }
     public bool Status { get; set; } = true;
 
-    public List<ProfileOffice>? ProfileOffices { get; set; }
+    public List<ProfileOffice> ProfileOffices { get; set; } = new();
 
 }

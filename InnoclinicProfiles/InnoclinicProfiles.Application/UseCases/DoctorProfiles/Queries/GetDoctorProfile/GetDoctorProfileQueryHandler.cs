@@ -42,7 +42,7 @@ public class GetDoctorProfileQueryHandler : IRequestHandler<GetDoctorProfileQuer
                     doctorProfile.CreateDateTime,
                     doctorProfile.CareerStartYear,
                     doctorProfile.ProfileOffices
-                    ?.Where(o => o.Office is not null)
+                    .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,
                         o.Office.Name,

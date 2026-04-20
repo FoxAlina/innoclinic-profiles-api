@@ -11,13 +11,16 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
+    protected readonly ISpecializationDoctorRepository _specializationDoctorRepository;
 
     public EditDoctorProfileCommandHandler(
         IDoctorProfileRepository doctorProfileRepository,
-        IProfileOfficeRepository profileOfficeRepository)
+        IProfileOfficeRepository profileOfficeRepository,
+        ISpecializationDoctorRepository specializationDoctorRepository)
     {
         _doctorProfileRepository = doctorProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
+        _specializationDoctorRepository = specializationDoctorRepository;
     }
 
     public async Task<BaseResponse<DoctorProfileDto>> Handle(EditDoctorProfileCommand request, CancellationToken cancellationToken)
@@ -47,6 +50,11 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
 
             await _profileOfficeRepository.SaveAsync(cancellationToken);
 
+            if (request.ProfileDto.SpecializationIds != null)
+                _specializationDoctorRepository.UpdateRange(request.Id, request.ProfileDto.SpecializationIds);
+
+            await _specializationDoctorRepository.SaveAsync(cancellationToken);
+
             response.Data = new DoctorProfileDto(doctorProfile.Id,
                     doctorProfile.ProfileType,
                     doctorProfile.FirstName,
@@ -58,11 +66,17 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
                     doctorProfile.CreateDateTime,
                     doctorProfile.CareerStartYear,
                     doctorProfile.ProfileOffices
-                    ?.Where(o => o.Office is not null)
+                    .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,
                         o.Office.Name,
                         o.Office.Address))
+                    .ToList(),
+                    doctorProfile.SpecializationDoctors
+                    .Where(o => o.Specialization is not null)
+                    .Select(o => new SpecializationDto(
+                        o.Specialization!.Id,
+                        o.Specialization.Name))
                     .ToList());
 
             if (response.Data is not null)

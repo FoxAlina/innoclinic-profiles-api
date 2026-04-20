@@ -26,7 +26,7 @@ public class GetDoctorProfileQueryHandler : IRequestHandler<GetDoctorProfileQuer
 
         try
         {
-            var doctorProfile = await _doctorProfileRepository.GetByIdWithProfileOfficesAsync(request.Id, cancellationToken);
+            var doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
             if (doctorProfile == null)
                 throw new DomainException("Doctor profile was not found.");
@@ -47,6 +47,12 @@ public class GetDoctorProfileQueryHandler : IRequestHandler<GetDoctorProfileQuer
                         o.Office!.Id,
                         o.Office.Name,
                         o.Office.Address))
+                    .ToList(),
+                    doctorProfile.SpecializationDoctors
+                    .Where(o => o.Specialization is not null)
+                    .Select(o => new SpecializationDto(
+                        o.Specialization!.Id,
+                        o.Specialization.Name))
                     .ToList());
 
             if (response.Data is not null)

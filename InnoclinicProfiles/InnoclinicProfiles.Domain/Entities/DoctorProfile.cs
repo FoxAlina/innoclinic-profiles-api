@@ -3,6 +3,6 @@
 public class DoctorProfile : GeneralProfile
 {
     public DateTimeOffset CareerStartYear { get; set; }
-    public List<DoctorSpecialization>? Specializations { get; set; } = new();
+    public List<SpecializationDoctor>? SpecializationDoctors { get; set; }
 
 }

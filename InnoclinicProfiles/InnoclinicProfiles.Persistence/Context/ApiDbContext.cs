@@ -17,7 +17,8 @@ public class ApiDbContext : DbContext, IApiDbContext
 
     public DbSet<Office> Offices { get; set; }
     public DbSet<ProfileOffice> ProfileOffices { get; set; }
-    public DbSet<DoctorSpecialization> DoctorSpecializations { get; set; }
+    public DbSet<Specialization> Specializations { get; set; }
+    public DbSet<SpecializationDoctor> SpecializationDoctors { get; set; }
     public DbSet<GeneralProfile> GeneralProfiles { get; set; }
     public DbSet<DoctorProfile> DoctorProfiles { get; set; }
     public DbSet<PatientProfile> PatientProfiles { get; set; }
@@ -34,6 +35,8 @@ public class ApiDbContext : DbContext, IApiDbContext
 
             entity.HasOne(t => t.Office).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.OfficeId);
             entity.HasOne(t => t.GeneralProfile).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.GeneralProfileId);
+
+            entity.HasIndex(t => new { t.OfficeId, t.GeneralProfileId }).IsUnique(true);
 
             entity.Property(e => e.IsDeleted)
                 .HasDefaultValue(false);
@@ -87,7 +90,7 @@ public class ApiDbContext : DbContext, IApiDbContext
             .HasValue<PatientProfile>(ProfileType.Patient)
             .HasValue<ReceptionistProfile>(ProfileType.Receptionist);
 
-        modelBuilder.Entity<DoctorSpecialization>(entity =>
+        modelBuilder.Entity<Specialization>(entity =>
         {
             entity.HasKey(e => e.Id);
 
@@ -109,14 +112,32 @@ public class ApiDbContext : DbContext, IApiDbContext
         {
             entity.Property(e => e.CareerStartYear)
                 .IsRequired();
-
-            entity.HasMany(d => d.Specializations).WithOne(s => s.DoctorProfile).HasForeignKey(s => s.DoctorProfileId);
         });
 
         modelBuilder.Entity<PatientProfile>(entity =>
         {
             entity.Property(e => e.DateOfBirth)
                 .IsRequired();
+        });
+
+        modelBuilder.Entity<SpecializationDoctor>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(t => t.DoctorProfile).WithMany(e => e.SpecializationDoctors).HasForeignKey(k => k.DoctorProfileId);
+            entity.HasOne(t => t.Specialization).WithMany(e => e.SpecializationDoctors).HasForeignKey(k => k.SpecializationId);
+
+            entity.HasIndex(t => new { t.DoctorProfileId, t.SpecializationId }).IsUnique(true);
+
+            entity.Property(e => e.IsDeleted)
+                .HasDefaultValue(false);
+
+            entity.Property(e => e.CreateDateTime)
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasIndex(e => e.Id)
+                .IsUnique()
+                .HasDatabaseName("IX_SpecializationDoctors_Id");
         });
 
         modelBuilder.Entity<User>().ToTable(t => t.ExcludeFromMigrations());

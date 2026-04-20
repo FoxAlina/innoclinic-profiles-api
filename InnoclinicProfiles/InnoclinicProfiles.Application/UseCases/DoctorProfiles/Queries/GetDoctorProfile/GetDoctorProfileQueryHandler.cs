@@ -2,7 +2,6 @@
 using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
-using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
@@ -31,20 +30,6 @@ public class GetDoctorProfileQueryHandler : IRequestHandler<GetDoctorProfileQuer
 
             if (doctorProfile == null)
                 throw new DomainException("Doctor profile was not found.");
-
-            //var doctorOffices = await _doctorProfileRepository.GetOfficesByDoctorIdAsync(doctorProfile.Id, cancellationToken);
-            //List<OfficeDto> officeDtos = doctorOffices.Select(o => new OfficeDto ( o.Id, o.Name, o.Address)).ToList();
-
-            //response.Data = new ProfileDto(doctorProfile.Id,
-            //    doctorProfile.ProfileType,
-            //    doctorProfile.FirstName,
-            //    doctorProfile.MiddleName,
-            //    doctorProfile.LastName,
-            //    doctorProfile.Email,
-            //    doctorProfile.PhoneNumber,
-            //    doctorProfile.Status,
-            //    doctorProfile.CreateDateTime,
-            //    officeDtos);
 
             response.Data = new DoctorProfileDto(doctorProfile.Id,
                     doctorProfile.ProfileType,

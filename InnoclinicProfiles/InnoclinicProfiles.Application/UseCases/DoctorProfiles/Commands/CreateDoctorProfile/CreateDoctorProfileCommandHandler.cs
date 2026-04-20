@@ -12,13 +12,16 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
+    protected readonly ISpecializationDoctorRepository _specializationDoctorRepository;
 
     public CreateDoctorProfileCommandHandler(
         IDoctorProfileRepository doctorProfileRepository,
-        IProfileOfficeRepository profileOfficeRepository)
+        IProfileOfficeRepository profileOfficeRepository,
+        ISpecializationDoctorRepository specializationDoctorRepository)
     {
         _doctorProfileRepository = doctorProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
+        _specializationDoctorRepository = specializationDoctorRepository;
     }
 
     public async Task<BaseResponse<DoctorProfileDto>> Handle(CreateDoctorProfileCommand request, CancellationToken cancellationToken)
@@ -57,6 +60,18 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
             _profileOfficeRepository.InsertRange(profileOffices);
             await _profileOfficeRepository.SaveAsync(cancellationToken);
 
+            List<SpecializationDoctor> specializationDoctors = request.SpecializationIds
+                .Where(o => o is not null)
+                .Select(o => new SpecializationDoctor
+                {
+                    DoctorProfileId = doctorProfile.Id,
+                    SpecializationId = o!.Value
+                })
+                .ToList();
+
+            _specializationDoctorRepository.InsertRange(specializationDoctors);
+            await _specializationDoctorRepository.SaveAsync(cancellationToken);
+
             response.Data = new DoctorProfileDto(doctorProfile.Id,
                     doctorProfile.ProfileType,
                     doctorProfile.FirstName,
@@ -67,12 +82,18 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                     doctorProfile.Status,
                     doctorProfile.CreateDateTime,
                     doctorProfile.CareerStartYear,
-                    doctorProfile.ProfileOffices
+                    profileOffices
                     ?.Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,
                         o.Office.Name,
                         o.Office.Address))
+                    .ToList(),
+                    specializationDoctors
+                    ?.Where(o => o.SpecializationId is not null)
+                    .Select(o => new SpecializationDto(
+                        o.Specialization!.Id,
+                        o.Specialization.Name))
                     .ToList());
 
             if (response.Data is not null)

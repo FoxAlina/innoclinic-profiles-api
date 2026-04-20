@@ -1,8 +1,6 @@
 ﻿using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
-using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
-using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 

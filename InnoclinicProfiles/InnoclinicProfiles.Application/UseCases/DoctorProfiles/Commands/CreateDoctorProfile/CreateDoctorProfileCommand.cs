@@ -14,5 +14,6 @@ public record CreateDoctorProfileCommand
     string Email,
     string PhoneNumber,
     DateTimeOffset CareerStartYear,
-    List<Guid?> OfficeIds
+    List<Guid?> OfficeIds,
+    List<Guid?> SpecializationIds
 ) : IRequest<BaseResponse<DoctorProfileDto>>;

@@ -1,12 +1,12 @@
 ﻿using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 using InnoclinicProfiles.Domain.Common;
-using InnoclinicProfiles.Domain.Entities;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 
 public record DoctorProfileDto : ProfileDto
 {
     public DateTimeOffset? CareerStartYear { get; }
+    public List<SpecializationDto>? Specializations { get; }
 
     public DoctorProfileDto(
         Guid Id,
@@ -19,7 +19,8 @@ public record DoctorProfileDto : ProfileDto
         bool Status,
         DateTimeOffset CreateDateTime,
         DateTimeOffset? CareerStartYear,
-        List<OfficeDto>? Offices = null
+        List<OfficeDto>? Offices = null,
+        List<SpecializationDto>? Specializations = null
         ) : base(
             Id,
             ProfileType,
@@ -34,5 +35,6 @@ public record DoctorProfileDto : ProfileDto
         )
     {
         this.CareerStartYear = CareerStartYear;
+        this.Specializations = Specializations;
     }
 }

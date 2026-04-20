@@ -29,7 +29,7 @@ public class GetDoctorProfileQueryHandler : IRequestHandler<GetDoctorProfileQuer
             var doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
             if (doctorProfile == null)
-                throw new DomainException("Doctor profile was not found.");
+                throw new ProfileDoesNotExistException();
 
             response.Data = new DoctorProfileDto(doctorProfile.Id,
                     doctorProfile.ProfileType,

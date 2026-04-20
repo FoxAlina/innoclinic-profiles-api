@@ -2,9 +2,9 @@
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateDoctorProfile;
 
-public class CreateOfficeCommandValidator : AbstractValidator<CreateDoctorProfileCommand>
+public class CreateDoctorProfileCommandValidator : AbstractValidator<CreateDoctorProfileCommand>
 {
-    public CreateOfficeCommandValidator()
+    public CreateDoctorProfileCommandValidator()
     {
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage("First name should not be empty.")

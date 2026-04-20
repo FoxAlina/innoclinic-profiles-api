@@ -33,7 +33,7 @@ public class ApiDbContext : DbContext, IApiDbContext
             entity.HasKey(e => e.Id);
 
             entity.HasOne(t => t.Office).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.OfficeId);
-            entity.HasOne(t => t.GeneralProfile).WithMany(e => e.Offices).HasForeignKey(k => k.GeneralProfileId);
+            entity.HasOne(t => t.GeneralProfile).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.GeneralProfileId);
 
             entity.Property(e => e.IsDeleted)
                 .HasDefaultValue(false);

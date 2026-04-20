@@ -1,12 +1,12 @@
 ﻿using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
-using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.DeleteDoctorProfile;
 
-public class DeleteDoctorProfileCommandHandler : IRequestHandler<DeleteDoctorProfileCommand, BaseResponse<ProfileDto>>
+public class DeleteDoctorProfileCommandHandler : IRequestHandler<DeleteDoctorProfileCommand, BaseResponse<DoctorProfileDto>>
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
 
@@ -15,9 +15,9 @@ public class DeleteDoctorProfileCommandHandler : IRequestHandler<DeleteDoctorPro
         _doctorProfileRepository = doctorProfileRepository;
     }
 
-    public async Task<BaseResponse<ProfileDto>> Handle(DeleteDoctorProfileCommand request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<DoctorProfileDto>> Handle(DeleteDoctorProfileCommand request, CancellationToken cancellationToken)
     {
-        var response = new BaseResponse<ProfileDto>();
+        var response = new BaseResponse<DoctorProfileDto>();
 
         try
         {

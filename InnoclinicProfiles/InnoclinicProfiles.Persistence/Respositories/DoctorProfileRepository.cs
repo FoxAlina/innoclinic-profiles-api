@@ -9,17 +9,17 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
 {
     public DoctorProfileRepository(IApiDbContext dbContext) : base(dbContext) { }
 
-    public async Task DeleteAsync(Guid id)
+    public override async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        DoctorProfile? doctorProfile = await _dbContext.DoctorProfiles.FirstOrDefaultAsync(u => u.Id == id);
+        DoctorProfile? doctorProfile = await _dbContext.DoctorProfiles.FirstOrDefaultAsync(u => u.Id == id, cancellationToken: cancellationToken);
 
         if (doctorProfile != null)
             _dbContext.DoctorProfiles.Remove(doctorProfile);
     }
 
-    public async Task<IEnumerable<DoctorProfile>> GetAllAsync()
+    public override async Task<IEnumerable<DoctorProfile>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _dbContext.DoctorProfiles.ToListAsync();
+        return await _dbContext.DoctorProfiles.ToListAsync(cancellationToken: cancellationToken);
     }
 
     public async Task<DoctorProfile?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
@@ -27,17 +27,42 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
         return await _dbContext.DoctorProfiles.FirstOrDefaultAsync(o => o.Email == email, cancellationToken: cancellationToken);
     }
 
-    public async Task<DoctorProfile?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public override async Task<DoctorProfile?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.DoctorProfiles.FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
     }
 
-    public void Insert(DoctorProfile doctorProfile)
+    public async Task<DoctorProfile?> GetByIdWithProfileOfficesAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.DoctorProfiles
+            .Include(gp => gp.ProfileOffices)
+            .ThenInclude(po => po.Office)
+            .FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
+    }
+
+    public async Task<List<Office>> GetOfficesByDoctorIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        //return await _dbContext.ProfileOffices
+        //    .Where(po => po.GeneralProfileId == id)
+        //    .Join(
+        //        _dbContext.Offices,
+        //        po => po.OfficeId,
+        //        o => o.Id,
+        //        (po, o) => o )
+        //    .ToListAsync(cancellationToken);
+
+        return await _dbContext.ProfileOffices
+            .Where(po => po.GeneralProfileId == id)
+            .Select(po => po.Office)
+            .ToListAsync(cancellationToken);
+    }
+
+    public override void Insert(DoctorProfile doctorProfile)
     {
         _dbContext.DoctorProfiles.Add(doctorProfile);
     }
 
-    public void Update(DoctorProfile doctorProfile)
+    public override void Update(DoctorProfile doctorProfile)
     {
         _dbContext.DoctorProfiles.Entry(doctorProfile).State = EntityState.Modified;
     }

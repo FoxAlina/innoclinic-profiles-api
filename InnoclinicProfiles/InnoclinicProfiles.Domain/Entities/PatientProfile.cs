@@ -4,6 +4,6 @@ using InnoclinicProfiles.Domain.Common;
 
 public class PatientProfile : GeneralProfile
 {
-    public DateTime DateOfBirth { get; set; }
+    public DateTimeOffset DateOfBirth { get; set; }
 
 }

@@ -5,9 +5,29 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InnoclinicProfiles.Persistence.Respositories;
 
-public class UserRoleRepository : BaseRepository<UserRole>, IUserRoleRepository
+public class UserRoleRepository : IDisposable, IUserRoleRepository
 {
-    public UserRoleRepository(IApiDbContext dbContext) : base(dbContext) { }
+    protected readonly IApiDbContext _dbContext;
+    private bool disposed = false;
+
+    public UserRoleRepository(IApiDbContext dbContext)
+    {
+        _dbContext = dbContext;
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!disposed && disposing)
+            _dbContext.Dispose();
+
+        disposed = true;
+    }
+
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
 
     public async Task<IEnumerable<UserRole>> GetAllByRoleIdAsync(Guid roleId, CancellationToken cancellationToken = default)
     {

@@ -1,12 +1,14 @@
 ﻿using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
+using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetDoctorProfilesList;
 
-public class GetDoctorProfilesListQueryHandler : IRequestHandler<GetDoctorProfilesListQuery, BaseResponse<List<ProfileDto>>>
+public class GetDoctorProfilesListQueryHandler : IRequestHandler<GetDoctorProfilesListQuery, BaseResponse<List<DoctorProfileDto>>>
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
 
@@ -16,38 +18,23 @@ public class GetDoctorProfilesListQueryHandler : IRequestHandler<GetDoctorProfil
         _doctorProfileRepository = doctorProfileRepository;
     }
 
-    public async Task<BaseResponse<List<ProfileDto>>> Handle(GetDoctorProfilesListQuery request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<List<DoctorProfileDto>>> Handle(GetDoctorProfilesListQuery request, CancellationToken cancellationToken)
     {
-        var response = new BaseResponse<List<ProfileDto>>();
+        var response = new BaseResponse<List<DoctorProfileDto>>();
 
         try
         {
-            var doctorProfileList = await _doctorProfileRepository.GetAllAsync();
+            var doctorProfileList = await _doctorProfileRepository.GetAllAsync(cancellationToken);
 
             if (doctorProfileList == null)
             {
                 throw new DomainException("Doctor profiles were not found.");
             }
 
-            List<ProfileDto> profileDtoList;// = new List<ProfileDto>();
-
-            //foreach (var doctorProfile in doctorProfileList)
-            //{
-            //    var profileDto = new ProfileDto(doctorProfile.Id,
-            //        doctorProfile.ProfileType,
-            //        doctorProfile.FirstName,
-            //        doctorProfile.MiddleName,
-            //        doctorProfile.LastName,
-            //        doctorProfile.Email,
-            //        doctorProfile.PhoneNumber,
-            //        doctorProfile.Status,
-            //        doctorProfile.CreateDateTime);
-
-            //    profileDtoList.Add(profileDto);
-            //}
+            List<DoctorProfileDto> profileDtoList;
 
             profileDtoList = doctorProfileList.Select(
-                u => new ProfileDto(u.Id,
+                u => new DoctorProfileDto(u.Id,
                     u.ProfileType,
                     u.FirstName,
                     u.MiddleName,
@@ -55,7 +42,9 @@ public class GetDoctorProfilesListQueryHandler : IRequestHandler<GetDoctorProfil
                     u.Email,
                     u.PhoneNumber,
                     u.Status,
-                    u.CareerStartYear)).ToList();
+                    u.CreateDateTime,
+                    u.CareerStartYear))
+                .ToList();
 
             response.Data = profileDtoList;
 
@@ -72,4 +61,5 @@ public class GetDoctorProfilesListQueryHandler : IRequestHandler<GetDoctorProfil
 
         return response;
     }
+
 }

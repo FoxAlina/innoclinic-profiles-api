@@ -1,4 +1,5 @@
 ﻿using InnoclinicProfiles.Domain.Common;
+using InnoclinicProfiles.Domain.Entities;
 
 namespace InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 
@@ -12,5 +13,6 @@ public record ProfileDto
     string Email,
     string? PhoneNumber,
     bool Status,
-    DateTimeOffset CreateDateTime
+    DateTimeOffset CreateDateTime,
+    List<OfficeDto>? Offices = null
 );

@@ -4,7 +4,9 @@ namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 
 public record EditDoctorProfileDto : EditProfileDto
 {
-    public DateTime? CareerStartYear { get; }
+    public DateTimeOffset? CareerStartYear { get; }
+    public List<Guid?> SpecializationIds { get; }
+    public List<Guid?> ProfileOfficeIds { get; }
 
     public EditDoctorProfileDto(
         string? FirstName,
@@ -13,7 +15,9 @@ public record EditDoctorProfileDto : EditProfileDto
         string? Email,
         string? PhoneNumber,
         bool? Status,
-        DateTime? CareerStartYear)
+        DateTimeOffset? CareerStartYear,
+        List<Guid?> SpecializationIds,
+        List<Guid?> ProfileOfficeIds)
         : base(
             FirstName,
             MiddleName,
@@ -23,5 +27,7 @@ public record EditDoctorProfileDto : EditProfileDto
             Status)
     {
         this.CareerStartYear = CareerStartYear;
+        this.SpecializationIds = SpecializationIds;
+        this.ProfileOfficeIds = ProfileOfficeIds;
     }
 }

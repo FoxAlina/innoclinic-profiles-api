@@ -1,12 +1,13 @@
 ﻿using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.ChangeStatus;
 
-public class ChangeDoctorProfileStatusCommandHandler : IRequestHandler<ChangeDoctorProfileStatusCommand, BaseResponse<ProfileDto>>
+public class ChangeDoctorProfileStatusCommandHandler : IRequestHandler<ChangeDoctorProfileStatusCommand, BaseResponse<DoctorProfileDto>>
 {
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
 
@@ -15,9 +16,9 @@ public class ChangeDoctorProfileStatusCommandHandler : IRequestHandler<ChangeDoc
         _doctorProfileRepository = doctorProfileRepository;
     }
 
-    public async Task<BaseResponse<ProfileDto>> Handle(ChangeDoctorProfileStatusCommand request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<DoctorProfileDto>> Handle(ChangeDoctorProfileStatusCommand request, CancellationToken cancellationToken)
     {
-        var response = new BaseResponse<ProfileDto>();
+        var response = new BaseResponse<DoctorProfileDto>();
 
         try
         {
@@ -30,7 +31,7 @@ public class ChangeDoctorProfileStatusCommandHandler : IRequestHandler<ChangeDoc
             _doctorProfileRepository.Update(doctorProfile);
             await _doctorProfileRepository.SaveAsync(cancellationToken);
 
-            response.Data = new ProfileDto(
+            response.Data = new DoctorProfileDto(
                 doctorProfile.Id,
                 doctorProfile.ProfileType,
                 doctorProfile.FirstName,
@@ -39,7 +40,8 @@ public class ChangeDoctorProfileStatusCommandHandler : IRequestHandler<ChangeDoc
                 doctorProfile.Email,
                 doctorProfile.PhoneNumber,
                 doctorProfile.Status,
-                doctorProfile.CreateDateTime);
+                doctorProfile.CreateDateTime,
+                doctorProfile.CareerStartYear);
 
             if (response.Data is not null)
             {

@@ -13,6 +13,7 @@ public static class RepositoriesServiceCollectionExtension
 
 
         serviceCollection.AddScoped<IOfficeRepository, OfficeRepository>();
+        serviceCollection.AddScoped<IProfileOfficeRepository, ProfileOfficeRepository>();
         serviceCollection.AddScoped<IUserRepository, UserRepository>();
         serviceCollection.AddScoped<IUserRoleRepository, UserRoleRepository>();
 

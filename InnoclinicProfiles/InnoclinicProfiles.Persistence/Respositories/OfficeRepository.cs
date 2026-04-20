@@ -9,35 +9,35 @@ public class OfficeRepository : BaseRepository<Office>, IOfficeRepository
 {
     public OfficeRepository(IApiDbContext dbContext) : base(dbContext) { }
 
-    public async Task DeleteAsync(Guid id)
+    public override async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        Office? office = await _dbContext.Offices.FirstOrDefaultAsync(u => u.Id == id);
+        Office? office = await _dbContext.Offices.FirstOrDefaultAsync(u => u.Id == id, cancellationToken: cancellationToken);
 
         if (office != null)
             _dbContext.Offices.Remove(office);
     }
 
-    public async Task<IEnumerable<Office>> GetAllAsync()
+    public override async Task<IEnumerable<Office>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Offices.ToListAsync();
+        return await _dbContext.Offices.ToListAsync(cancellationToken: cancellationToken);
     }
 
-    public async Task<Office?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public override async Task<Office?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Offices.FirstOrDefaultAsync(o => o.Id == id);
+        return await _dbContext.Offices.FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
     }
 
     public async Task<Office?> GetByAddressAsync(string address, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Offices.FirstOrDefaultAsync(o => o.Address == address);
+        return await _dbContext.Offices.FirstOrDefaultAsync(o => o.Address == address, cancellationToken: cancellationToken);
     }
 
-    public void Insert(Office office)
+    public override void Insert(Office office)
     {
         _dbContext.Offices.Add(office);
     }
 
-    public void Update(Office office)
+    public override void Update(Office office)
     {
         _dbContext.Offices.Entry(office).State = EntityState.Modified;
     }

@@ -1,6 +1,6 @@
 ﻿using InnoclinicProfiles.Application.UseCases.AuthAttributes;
 using InnoclinicProfiles.Application.UseCases.Common;
-using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using MediatR;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.CreateDoctorProfile;
@@ -13,5 +13,6 @@ public record CreateDoctorProfileCommand
     string LastName,
     string Email,
     string PhoneNumber,
-    DateTime CareerStartYear
-) : IRequest<BaseResponse<ProfileDto>>;
+    DateTimeOffset CareerStartYear,
+    List<Guid?> OfficeIds
+) : IRequest<BaseResponse<DoctorProfileDto>>;

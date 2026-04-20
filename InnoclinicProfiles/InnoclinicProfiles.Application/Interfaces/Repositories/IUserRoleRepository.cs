@@ -2,7 +2,7 @@
 
 namespace InnoclinicProfiles.Application.Interfaces.Repositories;
 
-public interface IUserRoleRepository : IBaseRepository<UserRole>
+public interface IUserRoleRepository
 {
     Task<IEnumerable<UserRole>> GetAllByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<IEnumerable<string>> GetAllRoleNamesByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);

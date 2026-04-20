@@ -1,18 +1,17 @@
 ﻿using InnoclinicProfiles.Domain.Common;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace InnoclinicProfiles.Domain.Entities;
 
 public class GeneralProfile : BaseEntity
 {
     public ProfileType ProfileType { get; private set; }
-    public string FirstName { get; set; } = string.Empty;
-    public string? MiddleName { get; set; } = string.Empty;
-    public string LastName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string? PhoneNumber { get; set; } = string.Empty;
+    public required string FirstName { get; set; }
+    public string? MiddleName { get; set; }
+    public required string LastName { get; set; }
+    public required string Email { get; set; }
+    public string? PhoneNumber { get; set; }
     public bool Status { get; set; } = true;
 
-    public List<ProfileOffice>? Offices { get; set; }
+    public List<ProfileOffice>? ProfileOffices { get; set; }
 
 }

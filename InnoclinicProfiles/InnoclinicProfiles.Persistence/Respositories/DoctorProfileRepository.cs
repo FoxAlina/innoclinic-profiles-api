@@ -40,6 +40,16 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
             .FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
     }
 
+    public async Task<DoctorProfile?> GetByIdRelationIncludingAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.DoctorProfiles
+            .Include(gp => gp.ProfileOffices)
+            .ThenInclude(po => po.Office)
+            .Include(gp => gp.SpecializationDoctors)
+            .ThenInclude(sd => sd.Specialization)
+            .FirstOrDefaultAsync(o => o.Id == id, cancellationToken: cancellationToken);
+    }
+
     public async Task<List<Office?>> GetOfficesByDoctorIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.ProfileOffices

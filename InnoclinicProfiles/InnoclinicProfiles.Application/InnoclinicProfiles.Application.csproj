@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="Interfaces\Repositories\IReceptionistProfileRepository.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\InnoclinicProfiles.Domain\InnoclinicProfiles.Domain.csproj" />
   </ItemGroup>
 

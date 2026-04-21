@@ -90,24 +90,6 @@ public class ApiDbContext : DbContext, IApiDbContext
             .HasValue<PatientProfile>(ProfileType.Patient)
             .HasValue<ReceptionistProfile>(ProfileType.Receptionist);
 
-        modelBuilder.Entity<Specialization>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-
-            entity.Property(e => e.Name)
-                .HasMaxLength(150);
-
-            entity.Property(e => e.IsDeleted)
-                .HasDefaultValue(false);
-
-            entity.Property(e => e.CreateDateTime)
-                .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-            entity.HasIndex(e => e.Id)
-                .IsUnique()
-                .HasDatabaseName("IX_DoctorSpecializations_Id");
-        });
-
         modelBuilder.Entity<DoctorProfile>(entity =>
         {
             entity.Property(e => e.CareerStartYear)
@@ -144,6 +126,7 @@ public class ApiDbContext : DbContext, IApiDbContext
         modelBuilder.Entity<Role>().ToTable(t => t.ExcludeFromMigrations());
         modelBuilder.Entity<UserRole>().ToTable(t => t.ExcludeFromMigrations());
         modelBuilder.Entity<Office>().ToTable(t => t.ExcludeFromMigrations());
+        modelBuilder.Entity<Specialization>().ToTable(t => t.ExcludeFromMigrations());
 
         base.OnModelCreating(modelBuilder);
     }

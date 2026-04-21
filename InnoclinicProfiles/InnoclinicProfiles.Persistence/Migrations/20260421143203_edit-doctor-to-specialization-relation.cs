@@ -43,23 +43,6 @@ namespace InnoclinicProfiles.Persistence.Migrations
                 oldType: "uuid");
 
             migrationBuilder.CreateTable(
-                name: "Specializations",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
-                    CreateDateTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                    UpdateDateTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    DeleteDateTime = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    CreatorUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Specializations", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "SpecializationDoctors",
                 columns: table => new
                 {
@@ -110,12 +93,6 @@ namespace InnoclinicProfiles.Persistence.Migrations
                 table: "SpecializationDoctors",
                 column: "SpecializationId");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_DoctorSpecializations_Id",
-                table: "Specializations",
-                column: "Id",
-                unique: true);
-
             migrationBuilder.AddForeignKey(
                 name: "FK_ProfileOffices_GeneralProfiles_GeneralProfileId",
                 table: "ProfileOffices",
@@ -144,9 +121,6 @@ namespace InnoclinicProfiles.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "SpecializationDoctors");
-
-            migrationBuilder.DropTable(
-                name: "Specializations");
 
             migrationBuilder.DropIndex(
                 name: "IX_ProfileOffices_OfficeId_GeneralProfileId",

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InnoclinicProfiles.Persistence.Migrations
 {
     [DbContext(typeof(ApiDbContext))]
-    [Migration("20260420154447_edit-doctor-to-specialization-relation")]
+    [Migration("20260421143203_edit-doctor-to-specialization-relation")]
     partial class editdoctortospecializationrelation
     {
         /// <inheritdoc />
@@ -222,9 +222,7 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreateDateTime")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatorUserId")
                         .HasColumnType("uuid");
@@ -233,25 +231,21 @@ namespace InnoclinicProfiles.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsDeleted")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false);
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
+                        .HasColumnType("text");
 
                     b.Property<DateTimeOffset?>("UpdateDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Id")
-                        .IsUnique()
-                        .HasDatabaseName("IX_DoctorSpecializations_Id");
-
-                    b.ToTable("Specializations");
+                    b.ToTable("Specializations", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
                 });
 
             modelBuilder.Entity("InnoclinicProfiles.Domain.Entities.SpecializationDoctor", b =>

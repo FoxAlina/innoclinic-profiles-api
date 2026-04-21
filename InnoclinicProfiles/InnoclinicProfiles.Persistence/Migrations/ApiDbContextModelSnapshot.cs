@@ -405,11 +405,13 @@ namespace InnoclinicProfiles.Persistence.Migrations
                 {
                     b.HasOne("InnoclinicProfiles.Domain.Entities.GeneralProfile", "GeneralProfile")
                         .WithMany("ProfileOffices")
-                        .HasForeignKey("GeneralProfileId");
+                        .HasForeignKey("GeneralProfileId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("InnoclinicProfiles.Domain.Entities.Office", "Office")
                         .WithMany("ProfileOffices")
-                        .HasForeignKey("OfficeId");
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("GeneralProfile");
 
@@ -420,11 +422,13 @@ namespace InnoclinicProfiles.Persistence.Migrations
                 {
                     b.HasOne("InnoclinicProfiles.Domain.Entities.DoctorProfile", "DoctorProfile")
                         .WithMany("SpecializationDoctors")
-                        .HasForeignKey("DoctorProfileId");
+                        .HasForeignKey("DoctorProfileId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("InnoclinicProfiles.Domain.Entities.Specialization", "Specialization")
                         .WithMany("SpecializationDoctors")
-                        .HasForeignKey("SpecializationId");
+                        .HasForeignKey("SpecializationId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("DoctorProfile");
 

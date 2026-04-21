@@ -33,8 +33,8 @@ public class ApiDbContext : DbContext, IApiDbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.HasOne(t => t.Office).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.OfficeId);
-            entity.HasOne(t => t.GeneralProfile).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.GeneralProfileId);
+            entity.HasOne(t => t.Office).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.OfficeId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(t => t.GeneralProfile).WithMany(e => e.ProfileOffices).HasForeignKey(k => k.GeneralProfileId).OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(t => new { t.OfficeId, t.GeneralProfileId }).IsUnique(true);
 
@@ -106,8 +106,8 @@ public class ApiDbContext : DbContext, IApiDbContext
         {
             entity.HasKey(e => e.Id);
 
-            entity.HasOne(t => t.DoctorProfile).WithMany(e => e.SpecializationDoctors).HasForeignKey(k => k.DoctorProfileId);
-            entity.HasOne(t => t.Specialization).WithMany(e => e.SpecializationDoctors).HasForeignKey(k => k.SpecializationId);
+            entity.HasOne(t => t.DoctorProfile).WithMany(e => e.SpecializationDoctors).HasForeignKey(k => k.DoctorProfileId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(t => t.Specialization).WithMany(e => e.SpecializationDoctors).HasForeignKey(k => k.SpecializationId).OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(t => new { t.DoctorProfileId, t.SpecializationId }).IsUnique(true);
 

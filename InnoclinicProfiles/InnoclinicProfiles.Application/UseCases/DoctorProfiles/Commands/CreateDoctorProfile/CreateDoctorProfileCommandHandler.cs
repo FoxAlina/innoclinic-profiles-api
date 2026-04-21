@@ -90,7 +90,7 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                         o.Office.Address))
                     .ToList(),
                     specializationDoctors
-                    .Where(o => o.SpecializationId is not null)
+                    .Where(o => o.Specialization is not null)
                     .Select(o => new SpecializationDto(
                         o.Specialization!.Id,
                         o.Specialization.Name))

@@ -41,4 +41,10 @@ public class OfficeRepository : BaseRepository<Office>, IOfficeRepository
     {
         _dbContext.Offices.Entry(office).State = EntityState.Modified;
     }
+
+    public async override Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Offices.AnyAsync(d => d.Id == id, cancellationToken);
+    }
+
 }

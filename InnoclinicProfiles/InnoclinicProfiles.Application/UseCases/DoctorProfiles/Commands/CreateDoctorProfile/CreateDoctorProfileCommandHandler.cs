@@ -1,4 +1,5 @@
-﻿using InnoclinicProfiles.Application.Interfaces.Repositories;
+﻿using FluentValidation;
+using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
@@ -13,15 +14,21 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
     protected readonly ISpecializationDoctorRepository _specializationDoctorRepository;
+    protected readonly IOfficeRepository _officeRepository;
+    protected readonly ISpecializationRepository _specializationRepository;
 
     public CreateDoctorProfileCommandHandler(
         IDoctorProfileRepository doctorProfileRepository,
         IProfileOfficeRepository profileOfficeRepository,
-        ISpecializationDoctorRepository specializationDoctorRepository)
+        ISpecializationDoctorRepository specializationDoctorRepository,
+        IOfficeRepository officeRepository,
+        ISpecializationRepository specializationRepository)
     {
         _doctorProfileRepository = doctorProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
         _specializationDoctorRepository = specializationDoctorRepository;
+        _officeRepository = officeRepository;
+        _specializationRepository = specializationRepository;
     }
 
     public async Task<BaseResponse<DoctorProfileDto>> Handle(CreateDoctorProfileCommand request, CancellationToken cancellationToken)
@@ -45,9 +52,6 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                 CareerStartYear = request.CareerStartYear
             };
 
-            _doctorProfileRepository.Insert(doctorProfile);
-            await _doctorProfileRepository.SaveAsync(cancellationToken);
-
             List<ProfileOffice> profileOffices = request.OfficeIds
                 .Where(o => o is not null)
                 .Select(o => new ProfileOffice
@@ -56,9 +60,6 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                     OfficeId = o!.Value
                 })
                 .ToList();
-
-            _profileOfficeRepository.InsertRange(profileOffices);
-            await _profileOfficeRepository.SaveAsync(cancellationToken);
 
             List<SpecializationDoctor> specializationDoctors = request.SpecializationIds
                 .Where(o => o is not null)
@@ -69,8 +70,13 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                 })
                 .ToList();
 
-            _specializationDoctorRepository.InsertRange(specializationDoctors);
-            await _specializationDoctorRepository.SaveAsync(cancellationToken);
+            await ValidateExistence(profileOffices, specializationDoctors);
+
+            doctorProfile.ProfileOffices = profileOffices;
+            doctorProfile.SpecializationDoctors = specializationDoctors;
+
+            _doctorProfileRepository.Insert(doctorProfile);
+            await _doctorProfileRepository.SaveAsync(cancellationToken);
 
             response.Data = new DoctorProfileDto(doctorProfile.Id,
                     doctorProfile.ProfileType,
@@ -109,5 +115,16 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
         }
 
         return response;
+    }
+
+    private async Task ValidateExistence(List<ProfileOffice> profileOffices, List<SpecializationDoctor> specializationDoctors)
+    {
+        foreach (var profileOffice in profileOffices)
+            if (profileOffice.OfficeId != null && !await _officeRepository.ExistsAsync(profileOffice.OfficeId.Value))
+                throw new DomainException("Office does not exist in the database.");
+
+        foreach (var specDoctor in specializationDoctors)
+            if (specDoctor.SpecializationId != null && !await _specializationRepository.ExistsAsync(specDoctor.SpecializationId.Value))
+                throw new DomainException("Specialization does not exist in the database.");
     }
 }

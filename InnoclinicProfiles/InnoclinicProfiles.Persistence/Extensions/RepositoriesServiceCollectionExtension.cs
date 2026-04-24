@@ -16,6 +16,7 @@ public static class RepositoriesServiceCollectionExtension
         serviceCollection.AddScoped<ISpecializationDoctorRepository, SpecializationDoctorRepository>();
         serviceCollection.AddScoped<IUserRepository, UserRepository>();
         serviceCollection.AddScoped<IUserRoleRepository, UserRoleRepository>();
+        serviceCollection.AddScoped<ISpecializationRepository, SpecializationRepository>();
 
         return serviceCollection;
     }

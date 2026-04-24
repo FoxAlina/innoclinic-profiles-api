@@ -72,4 +72,9 @@ public class BaseRepository<T> : IBaseRepository<T>, IDisposable where T : BaseE
     {
         throw new NotImplementedException();
     }
+
+    public virtual Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -39,6 +39,7 @@ public class GetPatientProfilesListQueryHandler : IRequestHandler<GetPatientProf
                     u.LastName,
                     u.Email,
                     u.PhoneNumber,
+                    u.DateOfBirth,
                     u.Status,
                     u.CreateDateTime))
                 .ToList();

@@ -38,6 +38,7 @@ public class GetPatientProfileQueryHandler : IRequestHandler<GetPatientProfileQu
                     patientProfile.LastName,
                     patientProfile.Email,
                     patientProfile.PhoneNumber,
+                    patientProfile.DateOfBirth,
                     patientProfile.Status,
                     patientProfile.CreateDateTime,
                     patientProfile.ProfileOffices

@@ -13,6 +13,7 @@ public record PatientProfileDto : ProfileDto
         string LastName,
         string Email,
         string? PhoneNumber,
+        DateTimeOffset DateOfBirth,
         bool Status,
         DateTimeOffset CreateDateTime,
         List<OfficeDto>? Offices = null

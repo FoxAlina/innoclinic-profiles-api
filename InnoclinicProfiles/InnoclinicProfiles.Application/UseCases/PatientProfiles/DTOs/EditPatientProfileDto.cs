@@ -4,6 +4,7 @@ namespace InnoclinicProfiles.Application.UseCases.PatientProfiles.DTOs;
 
 public record EditPatientProfileDto : EditProfileDto
 {
+    public DateTimeOffset? DateOfBirth { get; set; }
     public List<Guid?> ProfileOfficeIds { get; }
 
     public EditPatientProfileDto(
@@ -12,6 +13,7 @@ public record EditPatientProfileDto : EditProfileDto
         string? LastName,
         string? Email,
         string? PhoneNumber,
+        DateTimeOffset? DateOfBirth,
         bool? Status,
         List<Guid?> ProfileOfficeIds)
         : base(
@@ -22,6 +24,7 @@ public record EditPatientProfileDto : EditProfileDto
             PhoneNumber,
             Status)
     {
+        this.DateOfBirth = DateOfBirth;
         this.ProfileOfficeIds = ProfileOfficeIds;
     }
 }

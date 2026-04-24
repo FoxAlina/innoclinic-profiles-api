@@ -36,6 +36,7 @@ public class EditPatientProfileCommandHandler : IRequestHandler<EditPatientProfi
             patientProfile.LastName = request.ProfileDto.LastName != null ? request.ProfileDto.LastName : patientProfile.LastName;
             patientProfile.Email = request.ProfileDto.Email != null ? request.ProfileDto.Email : patientProfile.Email;
             patientProfile.PhoneNumber = request.ProfileDto.PhoneNumber != null ? request.ProfileDto.PhoneNumber : patientProfile.PhoneNumber;
+            patientProfile.DateOfBirth = request.ProfileDto.DateOfBirth != null ? request.ProfileDto.DateOfBirth.Value : patientProfile.DateOfBirth;
             patientProfile.Status = request.ProfileDto.Status != null ? request.ProfileDto.Status.Value : patientProfile.Status;
 
             _patientProfileRepository.Update(patientProfile);
@@ -53,6 +54,7 @@ public class EditPatientProfileCommandHandler : IRequestHandler<EditPatientProfi
                     patientProfile.LastName,
                     patientProfile.Email,
                     patientProfile.PhoneNumber,
+                    patientProfile.DateOfBirth,
                     patientProfile.Status,
                     patientProfile.CreateDateTime,
                     patientProfile.ProfileOffices

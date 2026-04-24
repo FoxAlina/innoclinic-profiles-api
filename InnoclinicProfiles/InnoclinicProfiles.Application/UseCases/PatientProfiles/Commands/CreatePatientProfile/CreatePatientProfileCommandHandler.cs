@@ -38,7 +38,8 @@ public class CreatePatientProfileCommandHandler : IRequestHandler<CreatePatientP
                 MiddleName = request.MiddleName,
                 LastName = request.LastName,
                 Email = request.Email,
-                PhoneNumber = request.PhoneNumber
+                PhoneNumber = request.PhoneNumber,
+                DateOfBirth = request.DateOfBirth
             };
 
             _patientProfileRepository.Insert(patientProfile);
@@ -63,6 +64,7 @@ public class CreatePatientProfileCommandHandler : IRequestHandler<CreatePatientP
                     patientProfile.LastName,
                     patientProfile.Email,
                     patientProfile.PhoneNumber,
+                    patientProfile.DateOfBirth,
                     patientProfile.Status,
                     patientProfile.CreateDateTime,
                     profileOffices

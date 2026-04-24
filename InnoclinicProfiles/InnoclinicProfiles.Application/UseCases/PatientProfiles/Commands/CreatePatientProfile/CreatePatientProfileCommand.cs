@@ -13,5 +13,6 @@ public record CreatePatientProfileCommand
     string LastName,
     string Email,
     string PhoneNumber,
+    DateTimeOffset DateOfBirth,
     List<Guid?> OfficeIds
 ) : IRequest<BaseResponse<PatientProfileDto>>;

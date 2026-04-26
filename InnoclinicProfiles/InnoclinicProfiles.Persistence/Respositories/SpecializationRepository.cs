@@ -42,4 +42,19 @@ public class SpecializationRepository : BaseRepository<Specialization>, ISpecial
         return await _dbContext.Specializations.AnyAsync(d => d.Id == id, cancellationToken);
     }
 
+    public async override Task<bool> IdsExistAsync(List<Guid> ids)
+    {
+        var idList = ids.Distinct().ToList();
+
+        if (!idList.Any())
+            return false;
+
+        var existingIds = await _dbContext.Specializations
+            .Where(o => idList.Contains(o.Id))
+            .Select(o => o.Id)
+            .ToListAsync();
+
+        return !ids.Except(existingIds).Any();
+    }
+
 }

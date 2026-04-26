@@ -67,4 +67,5 @@ public class DoctorProfileRepository : BaseRepository<DoctorProfile>, IDoctorPro
     {
         _dbContext.DoctorProfiles.Entry(doctorProfile).State = EntityState.Modified;
     }
+
 }

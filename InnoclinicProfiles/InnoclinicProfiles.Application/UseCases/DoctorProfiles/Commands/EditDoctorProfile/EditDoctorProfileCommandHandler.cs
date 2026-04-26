@@ -2,8 +2,11 @@
 using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
+using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.EditDoctorProfile;
 
@@ -12,15 +15,21 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
     protected readonly IDoctorProfileRepository _doctorProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
     protected readonly ISpecializationDoctorRepository _specializationDoctorRepository;
+    protected readonly IOfficeRepository _officeRepository;
+    protected readonly ISpecializationRepository _specializationRepository;
 
     public EditDoctorProfileCommandHandler(
         IDoctorProfileRepository doctorProfileRepository,
         IProfileOfficeRepository profileOfficeRepository,
-        ISpecializationDoctorRepository specializationDoctorRepository)
+        ISpecializationDoctorRepository specializationDoctorRepository,
+        IOfficeRepository officeRepository,
+        ISpecializationRepository specializationRepository)
     {
         _doctorProfileRepository = doctorProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
         _specializationDoctorRepository = specializationDoctorRepository;
+        _officeRepository = officeRepository;
+        _specializationRepository = specializationRepository;
     }
 
     public async Task<BaseResponse<DoctorProfileDto>> Handle(EditDoctorProfileCommand request, CancellationToken cancellationToken)
@@ -29,7 +38,7 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
 
         try
         {
-            var doctorProfile = await _doctorProfileRepository.GetByIdWithProfileOfficesAsync(request.Id, cancellationToken);
+            var doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
             if (doctorProfile == null)
                 throw new ProfileDoesNotExistException();
@@ -43,17 +52,18 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
             doctorProfile.Status = request.ProfileDto.Status != null ? request.ProfileDto.Status.Value : doctorProfile.Status;
 
             _doctorProfileRepository.Update(doctorProfile);
+
+            await ValidateExistence(request.ProfileDto.ProfileOfficeIds, request.ProfileDto.SpecializationIds);
+
+            UpdateOffices(doctorProfile, request.ProfileDto.ProfileOfficeIds);
+            UpdateSpecializations(doctorProfile, request.ProfileDto.SpecializationIds);
+
             await _doctorProfileRepository.SaveAsync(cancellationToken);
+            
+            doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
-            if (request.ProfileDto.ProfileOfficeIds != null)
-                _profileOfficeRepository.UpdateRange(request.Id, request.ProfileDto.ProfileOfficeIds);
-
-            await _profileOfficeRepository.SaveAsync(cancellationToken);
-
-            if (request.ProfileDto.SpecializationIds != null)
-                _specializationDoctorRepository.UpdateRange(request.Id, request.ProfileDto.SpecializationIds);
-
-            await _specializationDoctorRepository.SaveAsync(cancellationToken);
+            if (doctorProfile == null)
+                throw new ProfileDoesNotExistException();
 
             response.Data = new DoctorProfileDto(doctorProfile.Id,
                     doctorProfile.ProfileType,
@@ -92,5 +102,34 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
         }
 
         return response;
+    }
+
+    private async Task ValidateExistence(List<Guid?> profileOfficeIds, List<Guid?> specializationDoctorIds)
+    {
+        if (profileOfficeIds.Count != 0 && !await _officeRepository.IdsExistAsync(profileOfficeIds.Where(poId => poId is not null).Select(poId => poId!.Value).ToList()))
+            throw new DomainException("Office does not exist in the database.");
+
+        if (specializationDoctorIds.Count != 0 && !await _specializationRepository.IdsExistAsync(specializationDoctorIds.Where(spId => spId is not null).Select(spId => spId!.Value).ToList()))
+            throw new DomainException("Specialization does not exist in the database.");
+    }
+
+    private void UpdateOffices(DoctorProfile doctorProfile, List<Guid?> officeIds)
+    {
+        doctorProfile.ProfileOffices.Clear();
+        doctorProfile.ProfileOffices.AddRange(officeIds.Select(oId => new ProfileOffice
+        {
+            GeneralProfileId = doctorProfile.Id,
+            OfficeId = oId
+        }));
+    }
+
+    private void UpdateSpecializations(DoctorProfile doctorProfile, List<Guid?> specializationIds)
+    {
+        doctorProfile.SpecializationDoctors.Clear();
+        doctorProfile.SpecializationDoctors.AddRange(specializationIds.Select(oId => new SpecializationDoctor
+        {
+            DoctorProfileId = doctorProfile.Id,
+            SpecializationId = oId
+        }));
     }
 }

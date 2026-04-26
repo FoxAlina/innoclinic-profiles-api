@@ -14,4 +14,5 @@ public interface IBaseRepository<T> where T : BaseEntity
     void Update(T entity);
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
     Task<bool> ExistsAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> IdsExistAsync(List<Guid> ids);
 }

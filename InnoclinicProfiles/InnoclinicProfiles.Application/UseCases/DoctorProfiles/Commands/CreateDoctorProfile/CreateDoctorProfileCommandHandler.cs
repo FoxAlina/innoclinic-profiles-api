@@ -119,12 +119,22 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
 
     private async Task ValidateExistence(List<ProfileOffice> profileOffices, List<SpecializationDoctor> specializationDoctors)
     {
-        foreach (var profileOffice in profileOffices)
-            if (profileOffice.OfficeId != null && !await _officeRepository.ExistsAsync(profileOffice.OfficeId.Value))
-                throw new DomainException("Office does not exist in the database.");
+        var officeIds = profileOffices
+            .Where(o => o.OfficeId != null)
+            .Select(o => o.OfficeId!.Value)
+            .ToList();
 
-        foreach (var specDoctor in specializationDoctors)
-            if (specDoctor.SpecializationId != null && !await _specializationRepository.ExistsAsync(specDoctor.SpecializationId.Value))
-                throw new DomainException("Specialization does not exist in the database.");
+        if (!await _officeRepository.IdsExistAsync(officeIds))
+            throw new DomainException("Office does not exist in the database.");
+
+
+        var specIds = specializationDoctors
+            .Where(o => o.SpecializationId != null)
+            .Select(o => o.SpecializationId!.Value)
+            .ToList();
+
+        if (!await _specializationRepository.IdsExistAsync(specIds))
+            throw new DomainException("Specialization does not exist in the database.");
+
     }
 }

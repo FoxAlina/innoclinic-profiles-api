@@ -77,4 +77,9 @@ public class BaseRepository<T> : IBaseRepository<T>, IDisposable where T : BaseE
     {
         throw new NotImplementedException();
     }
+
+    public virtual Task<bool> IdsExistAsync(List<Guid> ids)
+    {
+        throw new NotImplementedException();
+    }
 }

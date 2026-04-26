@@ -47,4 +47,18 @@ public class OfficeRepository : BaseRepository<Office>, IOfficeRepository
         return await _dbContext.Offices.AnyAsync(d => d.Id == id, cancellationToken);
     }
 
+    public async override Task<bool> IdsExistAsync(List<Guid> ids)
+    {
+        var idList = ids.Distinct().ToList();
+
+        if (!idList.Any())
+            return false;
+
+        var existingIds = await _dbContext.Offices
+            .Where(o => idList.Contains(o.Id))
+            .Select(o => o.Id)
+            .ToListAsync();
+
+        return !ids.Except(existingIds).Any();
+    }
 }

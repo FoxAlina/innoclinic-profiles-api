@@ -68,7 +68,7 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
             _doctorProfileRepository.Update(doctorProfile);
             await _doctorProfileRepository.SaveAsync(cancellationToken);
 
-            doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
+            doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(doctorProfile.Id, cancellationToken);
 
             if (doctorProfile == null)
                 throw new ProfileDoesNotExistException();

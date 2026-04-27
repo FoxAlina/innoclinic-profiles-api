@@ -53,6 +53,11 @@ public class EditPatientProfileCommandHandler : IRequestHandler<EditPatientProfi
             _patientProfileRepository.Update(patientProfile);
             await _patientProfileRepository.SaveAsync(cancellationToken);
 
+            patientProfile = await _patientProfileRepository.GetByIdRelationIncludingAsync(patientProfile.Id, cancellationToken);
+
+            if (patientProfile == null)
+                throw new ProfileDoesNotExistException();
+
             response.Data = new PatientProfileDto(patientProfile.Id,
                     patientProfile.ProfileType,
                     patientProfile.FirstName,

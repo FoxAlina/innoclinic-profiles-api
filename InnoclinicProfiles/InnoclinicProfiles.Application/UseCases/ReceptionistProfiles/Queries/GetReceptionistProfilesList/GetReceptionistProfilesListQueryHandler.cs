@@ -8,12 +8,12 @@ namespace InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.Queries.G
 
 public class GetReceptionistProfilesListQueryHandler : IRequestHandler<GetReceptionistProfilesListQuery, BaseResponse<List<ReceptionistProfileDto>>>
 {
-    protected readonly IReceptionistProfileRepository _patientProfileRepository;
+    protected readonly IReceptionistProfileRepository _receptionistProfileRepository;
 
     public GetReceptionistProfilesListQueryHandler(
-        IReceptionistProfileRepository patientProfileRepository)
+        IReceptionistProfileRepository receptionistProfileRepository)
     {
-        _patientProfileRepository = patientProfileRepository;
+        _receptionistProfileRepository = receptionistProfileRepository;
     }
 
     public async Task<BaseResponse<List<ReceptionistProfileDto>>> Handle(GetReceptionistProfilesListQuery request, CancellationToken cancellationToken)
@@ -22,16 +22,16 @@ public class GetReceptionistProfilesListQueryHandler : IRequestHandler<GetRecept
 
         try
         {
-            var patientProfileList = await _patientProfileRepository.GetAllAsync(cancellationToken);
+            var receptionistProfileList = await _receptionistProfileRepository.GetAllAsync(cancellationToken);
 
-            if (patientProfileList == null)
+            if (receptionistProfileList == null)
             {
                 throw new DomainException("Receptionist profiles were not found.");
             }
 
             List<ReceptionistProfileDto> profileDtoList;
 
-            profileDtoList = patientProfileList.Select(
+            profileDtoList = receptionistProfileList.Select(
                 u => new ReceptionistProfileDto(u.Id,
                     u.ProfileType,
                     u.FirstName,

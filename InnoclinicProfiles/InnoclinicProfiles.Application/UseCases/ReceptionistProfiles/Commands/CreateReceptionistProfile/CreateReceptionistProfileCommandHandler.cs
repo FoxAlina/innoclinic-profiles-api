@@ -10,14 +10,14 @@ namespace InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.Commands.
 
 public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateReceptionistProfileCommand, BaseResponse<ReceptionistProfileDto>>
 {
-    protected readonly IReceptionistProfileRepository _patientProfileRepository;
+    protected readonly IReceptionistProfileRepository _receptionistProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
 
     public CreateReceptionistProfileCommandHandler(
-        IReceptionistProfileRepository patientProfileRepository,
+        IReceptionistProfileRepository receptionistProfileRepository,
         IProfileOfficeRepository profileOfficeRepository)
     {
-        _patientProfileRepository = patientProfileRepository;
+        _receptionistProfileRepository = receptionistProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
     }
 
@@ -27,12 +27,12 @@ public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateRec
 
         try
         {
-            var patientProfile = await _patientProfileRepository.GetByEmailAsync(request.Email, cancellationToken);
+            var receptionistProfile = await _receptionistProfileRepository.GetByEmailAsync(request.Email, cancellationToken);
 
-            if (patientProfile != null)
+            if (receptionistProfile != null)
                 throw new ProfileAlreadyExistsException();
 
-            patientProfile = new ReceptionistProfile
+            receptionistProfile = new ReceptionistProfile
             {
                 FirstName = request.FirstName,
                 MiddleName = request.MiddleName,
@@ -41,14 +41,14 @@ public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateRec
                 PhoneNumber = request.PhoneNumber
             };
 
-            _patientProfileRepository.Insert(patientProfile);
-            await _patientProfileRepository.SaveAsync(cancellationToken);
+            _receptionistProfileRepository.Insert(receptionistProfile);
+            await _receptionistProfileRepository.SaveAsync(cancellationToken);
 
             List<ProfileOffice> profileOffices = request.OfficeIds
                 .Where(o => o is not null)
                 .Select(o => new ProfileOffice
                 {
-                    GeneralProfileId = patientProfile.Id,
+                    GeneralProfileId = receptionistProfile.Id,
                     OfficeId = o!.Value
                 })
                 .ToList();
@@ -56,15 +56,15 @@ public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateRec
             _profileOfficeRepository.InsertRange(profileOffices);
             await _profileOfficeRepository.SaveAsync(cancellationToken);
 
-            response.Data = new ReceptionistProfileDto(patientProfile.Id,
-                    patientProfile.ProfileType,
-                    patientProfile.FirstName,
-                    patientProfile.MiddleName,
-                    patientProfile.LastName,
-                    patientProfile.Email,
-                    patientProfile.PhoneNumber,
-                    patientProfile.Status,
-                    patientProfile.CreateDateTime,
+            response.Data = new ReceptionistProfileDto(receptionistProfile.Id,
+                    receptionistProfile.ProfileType,
+                    receptionistProfile.FirstName,
+                    receptionistProfile.MiddleName,
+                    receptionistProfile.LastName,
+                    receptionistProfile.Email,
+                    receptionistProfile.PhoneNumber,
+                    receptionistProfile.Status,
+                    receptionistProfile.CreateDateTime,
                     profileOffices
                     .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(

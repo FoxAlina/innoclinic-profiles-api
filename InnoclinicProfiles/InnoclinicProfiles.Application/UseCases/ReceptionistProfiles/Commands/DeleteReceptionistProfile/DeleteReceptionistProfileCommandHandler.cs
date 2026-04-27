@@ -8,11 +8,11 @@ namespace InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.Commands.
 
 public class DeleteReceptionistProfileCommandHandler : IRequestHandler<DeleteReceptionistProfileCommand, BaseResponse<ReceptionistProfileDto>>
 {
-    protected readonly IReceptionistProfileRepository _patientProfileRepository;
+    protected readonly IReceptionistProfileRepository _receptionistProfileRepository;
 
-    public DeleteReceptionistProfileCommandHandler(IReceptionistProfileRepository patientProfileRepository)
+    public DeleteReceptionistProfileCommandHandler(IReceptionistProfileRepository receptionistProfileRepository)
     {
-        _patientProfileRepository = patientProfileRepository;
+        _receptionistProfileRepository = receptionistProfileRepository;
     }
 
     public async Task<BaseResponse<ReceptionistProfileDto>> Handle(DeleteReceptionistProfileCommand request, CancellationToken cancellationToken)
@@ -21,17 +21,17 @@ public class DeleteReceptionistProfileCommandHandler : IRequestHandler<DeleteRec
 
         try
         {
-            var patientProfile = await _patientProfileRepository.GetByIdAsync(request.Id);
+            var receptionistProfile = await _receptionistProfileRepository.GetByIdAsync(request.Id);
 
-            if (patientProfile == null)
+            if (receptionistProfile == null)
                 throw new ProfileDoesNotExistException();
 
-            await _patientProfileRepository.DeleteAsync(request.Id);
-            await _patientProfileRepository.SaveAsync(cancellationToken);
+            await _receptionistProfileRepository.DeleteAsync(request.Id);
+            await _receptionistProfileRepository.SaveAsync(cancellationToken);
 
-            patientProfile = await _patientProfileRepository.GetByIdAsync(request.Id);
+            receptionistProfile = await _receptionistProfileRepository.GetByIdAsync(request.Id);
 
-            if (patientProfile is null)
+            if (receptionistProfile is null)
             {
                 response.Succcess = true;
                 response.Message = "Receptionist profile has been deleted successfuly!";

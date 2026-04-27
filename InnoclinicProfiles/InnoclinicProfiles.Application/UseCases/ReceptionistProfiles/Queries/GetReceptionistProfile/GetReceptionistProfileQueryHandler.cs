@@ -9,14 +9,14 @@ namespace InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.Queries.G
 
 public class GetReceptionistProfileQueryHandler : IRequestHandler<GetReceptionistProfileQuery, BaseResponse<ReceptionistProfileDto>>
 {
-    protected readonly IReceptionistProfileRepository _patientProfileRepository;
+    protected readonly IReceptionistProfileRepository _receptionistProfileRepository;
     protected readonly IOfficeRepository _officeRepository;
 
     public GetReceptionistProfileQueryHandler(
-        IReceptionistProfileRepository patientProfileRepository,
+        IReceptionistProfileRepository receptionistProfileRepository,
         IOfficeRepository officeRepository)
     {
-        _patientProfileRepository = patientProfileRepository;
+        _receptionistProfileRepository = receptionistProfileRepository;
         _officeRepository = officeRepository;
     }
 
@@ -26,21 +26,21 @@ public class GetReceptionistProfileQueryHandler : IRequestHandler<GetReceptionis
 
         try
         {
-            var patientProfile = await _patientProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
+            var receptionistProfile = await _receptionistProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
-            if (patientProfile == null)
+            if (receptionistProfile == null)
                 throw new ProfileDoesNotExistException();
 
-            response.Data = new ReceptionistProfileDto(patientProfile.Id,
-                    patientProfile.ProfileType,
-                    patientProfile.FirstName,
-                    patientProfile.MiddleName,
-                    patientProfile.LastName,
-                    patientProfile.Email,
-                    patientProfile.PhoneNumber,
-                    patientProfile.Status,
-                    patientProfile.CreateDateTime,
-                    patientProfile.ProfileOffices
+            response.Data = new ReceptionistProfileDto(receptionistProfile.Id,
+                    receptionistProfile.ProfileType,
+                    receptionistProfile.FirstName,
+                    receptionistProfile.MiddleName,
+                    receptionistProfile.LastName,
+                    receptionistProfile.Email,
+                    receptionistProfile.PhoneNumber,
+                    receptionistProfile.Status,
+                    receptionistProfile.CreateDateTime,
+                    receptionistProfile.ProfileOffices
                     .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,

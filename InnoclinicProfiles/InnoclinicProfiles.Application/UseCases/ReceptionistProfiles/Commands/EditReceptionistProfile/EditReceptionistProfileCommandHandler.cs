@@ -9,14 +9,14 @@ namespace InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.Commands.
 
 public class EditReceptionistProfileCommandHandler : IRequestHandler<EditReceptionistProfileCommand, BaseResponse<ReceptionistProfileDto>>
 {
-    protected readonly IReceptionistProfileRepository _patientProfileRepository;
+    protected readonly IReceptionistProfileRepository _receptionistProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
 
     public EditReceptionistProfileCommandHandler(
-        IReceptionistProfileRepository patientProfileRepository,
+        IReceptionistProfileRepository receptionistProfileRepository,
         IProfileOfficeRepository profileOfficeRepository)
     {
-        _patientProfileRepository = patientProfileRepository;
+        _receptionistProfileRepository = receptionistProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
     }
 
@@ -26,36 +26,36 @@ public class EditReceptionistProfileCommandHandler : IRequestHandler<EditRecepti
 
         try
         {
-            var patientProfile = await _patientProfileRepository.GetByIdWithProfileOfficesAsync(request.Id, cancellationToken);
+            var receptionistProfile = await _receptionistProfileRepository.GetByIdWithProfileOfficesAsync(request.Id, cancellationToken);
 
-            if (patientProfile == null)
+            if (receptionistProfile == null)
                 throw new ProfileDoesNotExistException();
 
-            patientProfile.FirstName = request.ProfileDto.FirstName != null ? request.ProfileDto.FirstName : patientProfile.FirstName;
-            patientProfile.MiddleName = request.ProfileDto.MiddleName != null ? request.ProfileDto.MiddleName : patientProfile.MiddleName;
-            patientProfile.LastName = request.ProfileDto.LastName != null ? request.ProfileDto.LastName : patientProfile.LastName;
-            patientProfile.Email = request.ProfileDto.Email != null ? request.ProfileDto.Email : patientProfile.Email;
-            patientProfile.PhoneNumber = request.ProfileDto.PhoneNumber != null ? request.ProfileDto.PhoneNumber : patientProfile.PhoneNumber;
-            patientProfile.Status = request.ProfileDto.Status != null ? request.ProfileDto.Status.Value : patientProfile.Status;
+            receptionistProfile.FirstName = request.ProfileDto.FirstName != null ? request.ProfileDto.FirstName : receptionistProfile.FirstName;
+            receptionistProfile.MiddleName = request.ProfileDto.MiddleName != null ? request.ProfileDto.MiddleName : receptionistProfile.MiddleName;
+            receptionistProfile.LastName = request.ProfileDto.LastName != null ? request.ProfileDto.LastName : receptionistProfile.LastName;
+            receptionistProfile.Email = request.ProfileDto.Email != null ? request.ProfileDto.Email : receptionistProfile.Email;
+            receptionistProfile.PhoneNumber = request.ProfileDto.PhoneNumber != null ? request.ProfileDto.PhoneNumber : receptionistProfile.PhoneNumber;
+            receptionistProfile.Status = request.ProfileDto.Status != null ? request.ProfileDto.Status.Value : receptionistProfile.Status;
 
-            _patientProfileRepository.Update(patientProfile);
-            await _patientProfileRepository.SaveAsync(cancellationToken);
+            _receptionistProfileRepository.Update(receptionistProfile);
+            await _receptionistProfileRepository.SaveAsync(cancellationToken);
 
             if (request.ProfileDto.ProfileOfficeIds != null)
                 _profileOfficeRepository.UpdateRange(request.Id, request.ProfileDto.ProfileOfficeIds);
 
             await _profileOfficeRepository.SaveAsync(cancellationToken);
 
-            response.Data = new ReceptionistProfileDto(patientProfile.Id,
-                    patientProfile.ProfileType,
-                    patientProfile.FirstName,
-                    patientProfile.MiddleName,
-                    patientProfile.LastName,
-                    patientProfile.Email,
-                    patientProfile.PhoneNumber,
-                    patientProfile.Status,
-                    patientProfile.CreateDateTime,
-                    patientProfile.ProfileOffices
+            response.Data = new ReceptionistProfileDto(receptionistProfile.Id,
+                    receptionistProfile.ProfileType,
+                    receptionistProfile.FirstName,
+                    receptionistProfile.MiddleName,
+                    receptionistProfile.LastName,
+                    receptionistProfile.Email,
+                    receptionistProfile.PhoneNumber,
+                    receptionistProfile.Status,
+                    receptionistProfile.CreateDateTime,
+                    receptionistProfile.ProfileOffices
                     .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,

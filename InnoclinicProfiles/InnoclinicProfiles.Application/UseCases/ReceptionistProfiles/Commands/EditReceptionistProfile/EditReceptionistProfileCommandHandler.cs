@@ -1,7 +1,8 @@
 using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
-using InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
+using InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.DTOs;
+using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
@@ -11,13 +12,16 @@ public class EditReceptionistProfileCommandHandler : IRequestHandler<EditRecepti
 {
     protected readonly IReceptionistProfileRepository _receptionistProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
+    protected readonly IOfficeRepository _officeRepository;
 
     public EditReceptionistProfileCommandHandler(
         IReceptionistProfileRepository receptionistProfileRepository,
-        IProfileOfficeRepository profileOfficeRepository)
+        IProfileOfficeRepository profileOfficeRepository,
+        IOfficeRepository officeRepository)
     {
         _receptionistProfileRepository = receptionistProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
+        _officeRepository = officeRepository;
     }
 
     public async Task<BaseResponse<ReceptionistProfileDto>> Handle(EditReceptionistProfileCommand request, CancellationToken cancellationToken)
@@ -26,7 +30,7 @@ public class EditReceptionistProfileCommandHandler : IRequestHandler<EditRecepti
 
         try
         {
-            var receptionistProfile = await _receptionistProfileRepository.GetByIdWithProfileOfficesAsync(request.Id, cancellationToken);
+            var receptionistProfile = await _receptionistProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
             if (receptionistProfile == null)
                 throw new ProfileDoesNotExistException();
@@ -38,13 +42,20 @@ public class EditReceptionistProfileCommandHandler : IRequestHandler<EditRecepti
             receptionistProfile.PhoneNumber = request.ProfileDto.PhoneNumber != null ? request.ProfileDto.PhoneNumber : receptionistProfile.PhoneNumber;
             receptionistProfile.Status = request.ProfileDto.Status != null ? request.ProfileDto.Status.Value : receptionistProfile.Status;
 
+            if (request.ProfileDto.ProfileOfficeIds != null)
+            {
+                await ValidateExistenceOffices(request.ProfileDto.ProfileOfficeIds);
+
+                UpdateOffices(receptionistProfile, request.ProfileDto.ProfileOfficeIds);
+            }
+
             _receptionistProfileRepository.Update(receptionistProfile);
             await _receptionistProfileRepository.SaveAsync(cancellationToken);
 
-            if (request.ProfileDto.ProfileOfficeIds != null)
-                _profileOfficeRepository.UpdateRange(request.Id, request.ProfileDto.ProfileOfficeIds);
+            receptionistProfile = await _receptionistProfileRepository.GetByIdRelationIncludingAsync(receptionistProfile.Id, cancellationToken);
 
-            await _profileOfficeRepository.SaveAsync(cancellationToken);
+            if (receptionistProfile == null)
+                throw new ProfileDoesNotExistException();
 
             response.Data = new ReceptionistProfileDto(receptionistProfile.Id,
                     receptionistProfile.ProfileType,
@@ -77,4 +88,21 @@ public class EditReceptionistProfileCommandHandler : IRequestHandler<EditRecepti
 
         return response;
     }
+
+    private async Task ValidateExistenceOffices(List<Guid?> profileOfficeIds)
+    {
+        if (profileOfficeIds.Count != 0 && !await _officeRepository.IdsExistAsync(profileOfficeIds.Where(poId => poId is not null).Select(poId => poId!.Value).ToList()))
+            throw new DomainException("Office does not exist in the database.");
+    }
+
+    private void UpdateOffices(ReceptionistProfile receptionistProfile, List<Guid?> officeIds)
+    {
+        receptionistProfile.ProfileOffices.Clear();
+        receptionistProfile.ProfileOffices.AddRange(officeIds.Select(oId => new ProfileOffice
+        {
+            GeneralProfileId = receptionistProfile.Id,
+            OfficeId = oId
+        }));
+    }
+
 }

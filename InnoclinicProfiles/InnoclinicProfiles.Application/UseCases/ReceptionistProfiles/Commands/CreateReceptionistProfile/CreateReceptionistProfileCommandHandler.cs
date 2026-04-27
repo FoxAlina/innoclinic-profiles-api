@@ -12,13 +12,16 @@ public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateRec
 {
     protected readonly IReceptionistProfileRepository _receptionistProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
+    protected readonly IOfficeRepository _officeRepository;
 
     public CreateReceptionistProfileCommandHandler(
         IReceptionistProfileRepository receptionistProfileRepository,
-        IProfileOfficeRepository profileOfficeRepository)
+        IProfileOfficeRepository profileOfficeRepository,
+        IOfficeRepository officeRepository)
     {
         _receptionistProfileRepository = receptionistProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
+        _officeRepository = officeRepository;
     }
 
     public async Task<BaseResponse<ReceptionistProfileDto>> Handle(CreateReceptionistProfileCommand request, CancellationToken cancellationToken)
@@ -41,20 +44,29 @@ public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateRec
                 PhoneNumber = request.PhoneNumber
             };
 
+            if (request.OfficeIds != null)
+            {
+                await ValidateExistenceOffices(request.OfficeIds);
+
+                List<ProfileOffice> profileOffices = request.OfficeIds
+                    .Where(o => o is not null)
+                    .Select(o => new ProfileOffice
+                    {
+                        GeneralProfileId = receptionistProfile.Id,
+                        OfficeId = o!.Value
+                    })
+                    .ToList();
+
+                receptionistProfile.ProfileOffices = profileOffices;
+            }
+
             _receptionistProfileRepository.Insert(receptionistProfile);
             await _receptionistProfileRepository.SaveAsync(cancellationToken);
 
-            List<ProfileOffice> profileOffices = request.OfficeIds
-                .Where(o => o is not null)
-                .Select(o => new ProfileOffice
-                {
-                    GeneralProfileId = receptionistProfile.Id,
-                    OfficeId = o!.Value
-                })
-                .ToList();
+            receptionistProfile = await _receptionistProfileRepository.GetByIdRelationIncludingAsync(receptionistProfile.Id, cancellationToken);
 
-            _profileOfficeRepository.InsertRange(profileOffices);
-            await _profileOfficeRepository.SaveAsync(cancellationToken);
+            if (receptionistProfile == null)
+                throw new ProfileDoesNotExistException();
 
             response.Data = new ReceptionistProfileDto(receptionistProfile.Id,
                     receptionistProfile.ProfileType,
@@ -65,7 +77,7 @@ public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateRec
                     receptionistProfile.PhoneNumber,
                     receptionistProfile.Status,
                     receptionistProfile.CreateDateTime,
-                    profileOffices
+                    receptionistProfile.ProfileOffices
                     .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,
@@ -86,5 +98,11 @@ public class CreateReceptionistProfileCommandHandler : IRequestHandler<CreateRec
         }
 
         return response;
+    }
+
+    private async Task ValidateExistenceOffices(List<Guid?> profileOfficeIds)
+    {
+        if (profileOfficeIds.Count != 0 && !await _officeRepository.IdsExistAsync(profileOfficeIds.Where(poId => poId is not null).Select(poId => poId!.Value).ToList()))
+            throw new DomainException("Office does not exist in the database.");
     }
 }

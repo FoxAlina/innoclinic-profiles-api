@@ -12,13 +12,16 @@ public class CreatePatientProfileCommandHandler : IRequestHandler<CreatePatientP
 {
     protected readonly IPatientProfileRepository _patientProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
+    protected readonly IOfficeRepository _officeRepository;
 
     public CreatePatientProfileCommandHandler(
         IPatientProfileRepository patientProfileRepository,
-        IProfileOfficeRepository profileOfficeRepository)
+        IProfileOfficeRepository profileOfficeRepository,
+        IOfficeRepository officeRepository)
     {
         _patientProfileRepository = patientProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
+        _officeRepository = officeRepository;
     }
 
     public async Task<BaseResponse<PatientProfileDto>> Handle(CreatePatientProfileCommand request, CancellationToken cancellationToken)
@@ -42,20 +45,24 @@ public class CreatePatientProfileCommandHandler : IRequestHandler<CreatePatientP
                 DateOfBirth = request.DateOfBirth
             };
 
+            if (request.OfficeIds != null)
+            {
+                await ValidateExistence(request.OfficeIds);
+
+                List<ProfileOffice> profileOffices = request.OfficeIds
+                    .Where(o => o is not null)
+                    .Select(o => new ProfileOffice
+                    {
+                        GeneralProfileId = patientProfile.Id,
+                        OfficeId = o!.Value
+                    })
+                    .ToList();
+
+                patientProfile.ProfileOffices = profileOffices;
+            }
+
             _patientProfileRepository.Insert(patientProfile);
             await _patientProfileRepository.SaveAsync(cancellationToken);
-
-            List<ProfileOffice> profileOffices = request.OfficeIds
-                .Where(o => o is not null)
-                .Select(o => new ProfileOffice
-                {
-                    GeneralProfileId = patientProfile.Id,
-                    OfficeId = o!.Value
-                })
-                .ToList();
-
-            _profileOfficeRepository.InsertRange(profileOffices);
-            await _profileOfficeRepository.SaveAsync(cancellationToken);
 
             response.Data = new PatientProfileDto(patientProfile.Id,
                     patientProfile.ProfileType,
@@ -67,7 +74,7 @@ public class CreatePatientProfileCommandHandler : IRequestHandler<CreatePatientP
                     patientProfile.DateOfBirth,
                     patientProfile.Status,
                     patientProfile.CreateDateTime,
-                    profileOffices
+                    patientProfile.ProfileOffices
                     .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,
@@ -88,5 +95,10 @@ public class CreatePatientProfileCommandHandler : IRequestHandler<CreatePatientP
         }
 
         return response;
+    }
+    private async Task ValidateExistence(List<Guid?> profileOfficeIds)
+    {
+        if (profileOfficeIds.Count != 0 && !await _officeRepository.IdsExistAsync(profileOfficeIds.Where(poId => poId is not null).Select(poId => poId!.Value).ToList()))
+            throw new DomainException("Office does not exist in the database.");
     }
 }

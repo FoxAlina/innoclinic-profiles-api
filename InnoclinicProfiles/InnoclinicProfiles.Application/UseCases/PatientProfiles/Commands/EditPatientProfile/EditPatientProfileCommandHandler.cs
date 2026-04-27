@@ -1,7 +1,8 @@
 using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
-using InnoclinicProfiles.Application.UseCases.PatientProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
+using InnoclinicProfiles.Application.UseCases.PatientProfiles.DTOs;
+using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
 
@@ -11,13 +12,16 @@ public class EditPatientProfileCommandHandler : IRequestHandler<EditPatientProfi
 {
     protected readonly IPatientProfileRepository _patientProfileRepository;
     protected readonly IProfileOfficeRepository _profileOfficeRepository;
+    protected readonly IOfficeRepository _officeRepository;
 
     public EditPatientProfileCommandHandler(
         IPatientProfileRepository patientProfileRepository,
-        IProfileOfficeRepository profileOfficeRepository)
+        IProfileOfficeRepository profileOfficeRepository,
+        IOfficeRepository officeRepository)
     {
         _patientProfileRepository = patientProfileRepository;
         _profileOfficeRepository = profileOfficeRepository;
+        _officeRepository = officeRepository;
     }
 
     public async Task<BaseResponse<PatientProfileDto>> Handle(EditPatientProfileCommand request, CancellationToken cancellationToken)
@@ -26,7 +30,7 @@ public class EditPatientProfileCommandHandler : IRequestHandler<EditPatientProfi
 
         try
         {
-            var patientProfile = await _patientProfileRepository.GetByIdWithProfileOfficesAsync(request.Id, cancellationToken);
+            var patientProfile = await _patientProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
             if (patientProfile == null)
                 throw new ProfileDoesNotExistException();
@@ -39,13 +43,15 @@ public class EditPatientProfileCommandHandler : IRequestHandler<EditPatientProfi
             patientProfile.DateOfBirth = request.ProfileDto.DateOfBirth != null ? request.ProfileDto.DateOfBirth.Value : patientProfile.DateOfBirth;
             patientProfile.Status = request.ProfileDto.Status != null ? request.ProfileDto.Status.Value : patientProfile.Status;
 
+            if (request.ProfileDto.ProfileOfficeIds != null)
+            {
+                await ValidateExistence(request.ProfileDto.ProfileOfficeIds);
+
+                UpdateOffices(patientProfile, request.ProfileDto.ProfileOfficeIds);
+            }
+
             _patientProfileRepository.Update(patientProfile);
             await _patientProfileRepository.SaveAsync(cancellationToken);
-
-            if (request.ProfileDto.ProfileOfficeIds != null)
-                _profileOfficeRepository.UpdateRange(request.Id, request.ProfileDto.ProfileOfficeIds);
-
-            await _profileOfficeRepository.SaveAsync(cancellationToken);
 
             response.Data = new PatientProfileDto(patientProfile.Id,
                     patientProfile.ProfileType,
@@ -78,5 +84,21 @@ public class EditPatientProfileCommandHandler : IRequestHandler<EditPatientProfi
         }
 
         return response;
+    }
+    private async Task ValidateExistence(List<Guid?> profileOfficeIds)
+    {
+        if (profileOfficeIds.Count != 0 && !await _officeRepository.IdsExistAsync(profileOfficeIds.Where(poId => poId is not null).Select(poId => poId!.Value).ToList()))
+            throw new DomainException("Office does not exist in the database.");
+
+    }
+
+    private void UpdateOffices(PatientProfile patientProfile, List<Guid?> officeIds)
+    {
+        patientProfile.ProfileOffices.Clear();
+        patientProfile.ProfileOffices.AddRange(officeIds.Select(oId => new ProfileOffice
+        {
+            GeneralProfileId = patientProfile.Id,
+            OfficeId = oId
+        }));
     }
 }

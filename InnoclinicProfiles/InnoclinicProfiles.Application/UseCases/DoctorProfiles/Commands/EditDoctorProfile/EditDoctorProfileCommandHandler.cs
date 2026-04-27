@@ -51,15 +51,23 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
             doctorProfile.PhoneNumber = request.ProfileDto.PhoneNumber != null ? request.ProfileDto.PhoneNumber : doctorProfile.PhoneNumber;
             doctorProfile.Status = request.ProfileDto.Status != null ? request.ProfileDto.Status.Value : doctorProfile.Status;
 
+            if (request.ProfileDto.ProfileOfficeIds != null)
+            {
+                await ValidateExistenceOffices(request.ProfileDto.ProfileOfficeIds);
+
+                UpdateOffices(doctorProfile, request.ProfileDto.ProfileOfficeIds);
+            }
+
+            if (request.ProfileDto.SpecializationIds != null)
+            {
+                await ValidateExistenceSpecializations(request.ProfileDto.SpecializationIds);
+
+                UpdateSpecializations(doctorProfile, request.ProfileDto.SpecializationIds);
+            }
+
             _doctorProfileRepository.Update(doctorProfile);
-
-            await ValidateExistence(request.ProfileDto.ProfileOfficeIds, request.ProfileDto.SpecializationIds);
-
-            UpdateOffices(doctorProfile, request.ProfileDto.ProfileOfficeIds);
-            UpdateSpecializations(doctorProfile, request.ProfileDto.SpecializationIds);
-
             await _doctorProfileRepository.SaveAsync(cancellationToken);
-            
+
             doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(request.Id, cancellationToken);
 
             if (doctorProfile == null)
@@ -104,11 +112,14 @@ public class EditDoctorProfileCommandHandler : IRequestHandler<EditDoctorProfile
         return response;
     }
 
-    private async Task ValidateExistence(List<Guid?> profileOfficeIds, List<Guid?> specializationDoctorIds)
+    private async Task ValidateExistenceOffices(List<Guid?> profileOfficeIds)
     {
         if (profileOfficeIds.Count != 0 && !await _officeRepository.IdsExistAsync(profileOfficeIds.Where(poId => poId is not null).Select(poId => poId!.Value).ToList()))
             throw new DomainException("Office does not exist in the database.");
+    }
 
+    private async Task ValidateExistenceSpecializations(List<Guid?> specializationDoctorIds)
+    {
         if (specializationDoctorIds.Count != 0 && !await _specializationRepository.IdsExistAsync(specializationDoctorIds.Where(spId => spId is not null).Select(spId => spId!.Value).ToList()))
             throw new DomainException("Specialization does not exist in the database.");
     }

@@ -52,28 +52,37 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                 CareerStartYear = request.CareerStartYear
             };
 
-            await ValidateExistence(request.OfficeIds, request.SpecializationIds);
+            if (request.OfficeIds != null)
+            {
+                await ValidateExistenceOffices(request.OfficeIds);
 
-            List<ProfileOffice> profileOffices = request.OfficeIds
-                .Where(o => o is not null)
-                .Select(o => new ProfileOffice
-                {
-                    GeneralProfileId = doctorProfile.Id,
-                    OfficeId = o!.Value
-                })
-                .ToList();
+                List<ProfileOffice> profileOffices = request.OfficeIds
+                    .Where(o => o is not null)
+                    .Select(o => new ProfileOffice
+                    {
+                        GeneralProfileId = doctorProfile.Id,
+                        OfficeId = o!.Value
+                    })
+                    .ToList();
 
-            List<SpecializationDoctor> specializationDoctors = request.SpecializationIds
-                .Where(o => o is not null)
-                .Select(o => new SpecializationDoctor
-                {
-                    DoctorProfileId = doctorProfile.Id,
-                    SpecializationId = o!.Value
-                })
-                .ToList();
+                doctorProfile.ProfileOffices = profileOffices;
+            }
 
-            doctorProfile.ProfileOffices = profileOffices;
-            doctorProfile.SpecializationDoctors = specializationDoctors;
+            if (request.SpecializationIds != null)
+            {
+                await ValidateExistenceSpecializations(request.SpecializationIds);
+
+                List<SpecializationDoctor> specializationDoctors = request.SpecializationIds
+                    .Where(o => o is not null)
+                    .Select(o => new SpecializationDoctor
+                    {
+                        DoctorProfileId = doctorProfile.Id,
+                        SpecializationId = o!.Value
+                    })
+                    .ToList();
+
+                doctorProfile.SpecializationDoctors = specializationDoctors;
+            }
 
             _doctorProfileRepository.Insert(doctorProfile);
             await _doctorProfileRepository.SaveAsync(cancellationToken);
@@ -93,14 +102,14 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
                     doctorProfile.Status,
                     doctorProfile.CreateDateTime,
                     doctorProfile.CareerStartYear,
-                    profileOffices
+                    doctorProfile.ProfileOffices
                     .Where(o => o.Office is not null)
                     .Select(o => new OfficeDto(
                         o.Office!.Id,
                         o.Office.Name,
                         o.Office.Address))
                     .ToList(),
-                    specializationDoctors
+                    doctorProfile.SpecializationDoctors
                     .Where(o => o.Specialization is not null)
                     .Select(o => new SpecializationDto(
                         o.Specialization!.Id,
@@ -122,11 +131,14 @@ public class CreateDoctorProfileCommandHandler : IRequestHandler<CreateDoctorPro
         return response;
     }
 
-    private async Task ValidateExistence(List<Guid?> profileOfficeIds, List<Guid?> specializationDoctorIds)
+    private async Task ValidateExistenceOffices(List<Guid?> profileOfficeIds)
     {
         if (profileOfficeIds.Count != 0 && !await _officeRepository.IdsExistAsync(profileOfficeIds.Where(poId => poId is not null).Select(poId => poId!.Value).ToList()))
             throw new DomainException("Office does not exist in the database.");
+    }
 
+    private async Task ValidateExistenceSpecializations(List<Guid?> specializationDoctorIds)
+    {
         if (specializationDoctorIds.Count != 0 && !await _specializationRepository.IdsExistAsync(specializationDoctorIds.Where(spId => spId is not null).Select(spId => spId!.Value).ToList()))
             throw new DomainException("Specialization does not exist in the database.");
     }

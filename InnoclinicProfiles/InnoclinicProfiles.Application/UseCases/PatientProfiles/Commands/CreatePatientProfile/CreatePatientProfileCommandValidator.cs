@@ -27,7 +27,7 @@ public class CreatePatientProfileCommandValidator : AbstractValidator<CreatePati
             .MaximumLength(30).WithMessage("Phone number must not exceed 30 symbols.");
 
         RuleFor(x => x.DateOfBirth)
-            .LessThan(new DateTimeOffset(1900, 1, 1, 0, 0, 0, 0, new TimeSpan(1, 0, 0)))
+            .GreaterThan(new DateTimeOffset(1900, 1, 1, 0, 0, 0, 0, new TimeSpan(1, 0, 0)))
             .WithMessage("Date of birth cannot be less than 1/1/1900");
     }
 }

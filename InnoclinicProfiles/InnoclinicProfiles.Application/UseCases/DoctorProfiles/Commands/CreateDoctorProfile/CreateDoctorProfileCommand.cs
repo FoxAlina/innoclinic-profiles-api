@@ -9,7 +9,7 @@ namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.Create
 public record CreateDoctorProfileCommand
 (
     string FirstName,
-    string MiddleName,
+    string? MiddleName,
     string LastName,
     string Email,
     string PhoneNumber,

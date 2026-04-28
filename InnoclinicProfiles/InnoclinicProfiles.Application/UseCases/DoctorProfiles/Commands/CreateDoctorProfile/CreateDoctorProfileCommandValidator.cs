@@ -11,7 +11,6 @@ public class CreateDoctorProfileCommandValidator : AbstractValidator<CreateDocto
             .MaximumLength(50).WithMessage("First name must not exceed 50 symbols.");
 
         RuleFor(x => x.MiddleName)
-            .NotEmpty().WithMessage("Middle name should not be empty.")
             .MaximumLength(50).WithMessage("Middle name must not exceed 50 symbols.");
 
         RuleFor(x => x.LastName)

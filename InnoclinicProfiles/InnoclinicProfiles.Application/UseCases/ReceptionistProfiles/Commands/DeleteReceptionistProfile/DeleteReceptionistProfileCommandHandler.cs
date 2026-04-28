@@ -21,7 +21,7 @@ public class DeleteReceptionistProfileCommandHandler : IRequestHandler<DeleteRec
 
         try
         {
-            var receptionistProfile = await _receptionistProfileRepository.GetByIdAsync(request.Id);
+            var receptionistProfile = await _receptionistProfileRepository.GetByIdRelationIncludingAsync(request.Id);
 
             if (receptionistProfile == null)
                 throw new ProfileDoesNotExistException();

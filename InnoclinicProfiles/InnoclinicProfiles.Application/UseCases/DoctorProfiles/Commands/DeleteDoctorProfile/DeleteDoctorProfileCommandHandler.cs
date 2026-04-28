@@ -21,7 +21,7 @@ public class DeleteDoctorProfileCommandHandler : IRequestHandler<DeleteDoctorPro
 
         try
         {
-            var doctorProfile = await _doctorProfileRepository.GetByIdAsync(request.Id);
+            var doctorProfile = await _doctorProfileRepository.GetByIdRelationIncludingAsync(request.Id);
 
             if (doctorProfile == null)
                 throw new ProfileDoesNotExistException();

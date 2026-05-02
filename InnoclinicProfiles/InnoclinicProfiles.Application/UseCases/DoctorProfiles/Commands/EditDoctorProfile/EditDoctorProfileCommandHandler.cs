@@ -5,8 +5,6 @@ using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Cryptography;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.EditDoctorProfile;
 

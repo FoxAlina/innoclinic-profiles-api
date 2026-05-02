@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using InnoclinicProfiles.Application.Interfaces;
 using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;

@@ -5,7 +5,7 @@ using MediatR;
 
 namespace InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.Queries.GetReceptionistProfile;
 
-[AuthorizeRoles(Domain.Common.UserRoles.Admin)]
+[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Receptionist)]
 public record GetReceptionistProfileQuery 
 (
     Guid Id

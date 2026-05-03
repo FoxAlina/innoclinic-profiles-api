@@ -5,7 +5,7 @@ using MediatR;
 
 namespace InnoclinicProfiles.Application.UseCases.DoctorProfiles.Queries.GetDoctorProfile;
 
-[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Doctor, Domain.Common.UserRoles.Patient)]
+[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Doctor, Domain.Common.UserRoles.Patient, Domain.Common.UserRoles.Receptionist)]
 public record GetDoctorProfileQuery 
 (
     Guid Id

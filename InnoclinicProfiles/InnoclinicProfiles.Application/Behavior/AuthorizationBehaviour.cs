@@ -6,6 +6,7 @@ using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.EditDoctor
 using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
 using InnoclinicProfiles.Application.UseCases.PatientProfiles.DTOs;
+using InnoclinicProfiles.Application.UseCases.ReceptionistProfiles.DTOs;
 using InnoclinicProfiles.Domain.Common;
 using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
@@ -134,6 +135,8 @@ public class AuthorizationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRe
             authorized = await CheckOwner(editDoctorProfileCommand);
         if (request is BaseEditProfileCommand<PatientProfileDto> editPatientProfileCommand)
             authorized = await CheckOwner(editPatientProfileCommand);
+        if (request is BaseEditProfileCommand<ReceptionistProfileDto> editReceptionistProfileCommand)
+            authorized = await CheckOwner(editReceptionistProfileCommand);
 
         return authorized;
     }

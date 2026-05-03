@@ -5,5 +5,5 @@ using MediatR;
 
 namespace InnoclinicProfiles.Application.UseCases.PatientProfiles.Queries.GetPatientProfilesList;
 
-[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Doctor)]
+[AuthorizeRoles(Domain.Common.UserRoles.Admin, Domain.Common.UserRoles.Doctor, Domain.Common.UserRoles.Receptionist)]
 public record GetPatientProfilesListQuery : IRequest<BaseResponse<List<PatientProfileDto>>>;

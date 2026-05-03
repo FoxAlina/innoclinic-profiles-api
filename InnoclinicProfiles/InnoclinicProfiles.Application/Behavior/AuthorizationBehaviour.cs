@@ -3,6 +3,9 @@ using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.AuthAttributes;
 using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Application.UseCases.DoctorProfiles.Commands.EditDoctorProfile;
+using InnoclinicProfiles.Application.UseCases.DoctorProfiles.DTOs;
+using InnoclinicProfiles.Application.UseCases.GeneralProfiles.DTOs;
+using InnoclinicProfiles.Application.UseCases.PatientProfiles.DTOs;
 using InnoclinicProfiles.Domain.Common;
 using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
@@ -97,17 +100,24 @@ public class AuthorizationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRe
 
         var authorized = false;
 
-        foreach (var policy in authPolicies)
+        if (_user.Roles != null && _user.Roles.Contains(UserRoles.Admin.ToString()))
         {
-            switch (policy)
+            authorized = true;
+        }
+        else
+        {
+            foreach (var policy in authPolicies)
             {
-                case Domain.Common.AuthPolicy:
-                    authorized = await CheckRequestOwnership(request);
+                switch (policy)
+                {
+                    case Domain.Common.AuthPolicy:
+                        authorized = await CheckRequestOwnership(request);
+                        break;
+                }
+
+                if (authorized)
                     break;
             }
-
-            if (authorized)
-                break;
         }
 
         if (!authorized)
@@ -120,23 +130,25 @@ public class AuthorizationBehaviour<TRequest, TResponse> : IPipelineBehavior<TRe
     {
         bool authorized = false;
 
-        if (_user.Roles != null && _user.Roles.Contains(UserRoles.Admin.ToString()))
+        if (request is BaseEditProfileCommand<DoctorProfileDto> editDoctorProfileCommand)
+            authorized = await CheckOwner(editDoctorProfileCommand);
+        if (request is BaseEditProfileCommand<PatientProfileDto> editPatientProfileCommand)
+            authorized = await CheckOwner(editPatientProfileCommand);
+
+        return authorized;
+    }
+
+    private async Task<bool> CheckOwner<T>(BaseEditProfileCommand<T> editCommand)
+    {
+        bool authorized = false;
+        var generalProfile = await _generalProfileRepository.GetByIdAsync(editCommand.Id);
+        var user = await _userRepository.GetByIdAsync(_user.Id);
+
+        if (generalProfile != null
+            && user != null
+            && generalProfile.Email == user.Email)
         {
             authorized = true;
-            return authorized;
-        }
-
-        if (request is EditDoctorProfileCommand editCommand)
-        {
-            var generalProfile = await _generalProfileRepository.GetByIdAsync(editCommand.Id);
-            var user = await _userRepository.GetByIdAsync(_user.Id);
-
-            if (generalProfile != null
-                && user != null
-                && generalProfile.Email == user.Email)
-            {
-                authorized = true;
-            }
         }
 
         return authorized;

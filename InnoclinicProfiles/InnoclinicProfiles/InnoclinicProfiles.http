@@ -1,0 +1,6 @@
+@InnoclinicProfiles_HostAddress = http://localhost:5230
+
+GET {{InnoclinicProfiles_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,10 +1,11 @@
 <Solution>
   <Folder Name="/Core/">
+    <Project Path="../../innoclinic-authorization-api/InnoclinicAuthorization/InnoclinicRabbitMQContracts/InnoclinicRabbitMQContracts.csproj" />
     <Project Path="InnoclinicProfiles.Application/InnoclinicProfiles.Application.csproj" />
     <Project Path="InnoclinicProfiles.Domain/InnoclinicProfiles.Domain.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/">
-    <Project Path="InnoclinicProfiles.Inrfastructure/InnoclinicProfiles.Inrfastructure.csproj" />
+    <Project Path="InnoclinicProfiles.Inrfastructure/InnoclinicProfiles.Infrastructure.csproj" />
     <Project Path="InnoclinicProfiles.Persistence/InnoclinicProfiles.Persistence.csproj" />
   </Folder>
   <Folder Name="/Presentation/">

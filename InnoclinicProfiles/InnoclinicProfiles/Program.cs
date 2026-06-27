@@ -1,6 +1,7 @@
 using InnoclinicProfiles.Application.Interfaces;
 using InnoclinicProfiles.Application.UseCases.Common;
 using InnoclinicProfiles.Infrastructure.Extensions;
+using InnoclinicProfiles.Inrfastructure.Extensions;
 using InnoclinicProfiles.Persistence.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,8 @@ if (string.IsNullOrEmpty(connectionString))
 builder.Services.AddDbContext(connectionString)
     .AddMediatRComponents()
     .AddRepositories()
-    .AddJwtAuth(builder.Configuration);
+    .AddJwtAuth(builder.Configuration)
+    .AddMassTransitServices(builder.Configuration);
 
 builder.Services.AddScoped<IUser, CurrentUser>();
 

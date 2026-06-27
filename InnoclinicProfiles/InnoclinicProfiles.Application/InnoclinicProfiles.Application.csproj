@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\innoclinic-authorization-api\InnoclinicAuthorization\InnoclinicRabbitMQContracts\InnoclinicRabbitMQContracts.csproj" />
     <ProjectReference Include="..\InnoclinicProfiles.Domain\InnoclinicProfiles.Domain.csproj" />
   </ItemGroup>
 

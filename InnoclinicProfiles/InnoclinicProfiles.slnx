@@ -1,8 +1,8 @@
 <Solution>
   <Folder Name="/Core/">
-    <Project Path="../../innoclinic-authorization-api/InnoclinicAuthorization/InnoclinicRabbitMQContracts/InnoclinicRabbitMQContracts.csproj" />
     <Project Path="InnoclinicProfiles.Application/InnoclinicProfiles.Application.csproj" />
     <Project Path="InnoclinicProfiles.Domain/InnoclinicProfiles.Domain.csproj" />
+    <Project Path="InnoclinicRabbitMQContracts/InnoclinicRabbitMQContracts.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/">
     <Project Path="InnoclinicProfiles.Inrfastructure/InnoclinicProfiles.Infrastructure.csproj" />

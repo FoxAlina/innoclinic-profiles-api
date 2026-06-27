@@ -1,12 +1,17 @@
 using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Application.UseCases.Common;
+using InnoclinicProfiles.Application.UseCases.Common.GenericDTOs;
 using InnoclinicProfiles.Application.UseCases.PatientProfiles.DTOs;
+using InnoclinicProfiles.Domain.Entities;
 using InnoclinicProfiles.Domain.Exceptions;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Linq.Dynamic.Core;
 
 namespace InnoclinicProfiles.Application.UseCases.PatientProfiles.Queries.GetPatientProfilesList;
 
-public class GetPatientProfilesListQueryHandler : IRequestHandler<GetPatientProfilesListQuery, BaseResponse<List<PatientProfileDto>>>
+public class GetPatientProfilesListQueryHandler : IRequestHandler<GetPatientProfilesListQuery, BaseResponse<FilteredDataList<PatientProfileDto>>>
 {
     protected readonly IPatientProfileRepository _patientProfileRepository;
 
@@ -16,23 +21,28 @@ public class GetPatientProfilesListQueryHandler : IRequestHandler<GetPatientProf
         _patientProfileRepository = patientProfileRepository;
     }
 
-    public async Task<BaseResponse<List<PatientProfileDto>>> Handle(GetPatientProfilesListQuery request, CancellationToken cancellationToken)
+    public async Task<BaseResponse<FilteredDataList<PatientProfileDto>>> Handle(GetPatientProfilesListQuery request, CancellationToken cancellationToken)
     {
-        var response = new BaseResponse<List<PatientProfileDto>>();
+        var response = new BaseResponse<FilteredDataList<PatientProfileDto>>();
 
         try
         {
-            var patientProfileList = await _patientProfileRepository.GetAllAsync(cancellationToken);
+            var pageNumber = Math.Max(1, request.queryFilter.PageNumber);
+            var pageSize = Math.Clamp(request.queryFilter.PageSize, 1, 50);
 
-            if (patientProfileList == null)
+            IQueryable<PatientProfile> query = await _patientProfileRepository.GetAllFilteredAsync(request.queryFilter, cancellationToken);
+
+            var totalRecords = await query.CountAsync(cancellationToken);
+
+            if (totalRecords == 0)
             {
                 throw new DomainException("Patient profiles were not found.");
             }
 
             List<PatientProfileDto> profileDtoList;
 
-            profileDtoList = patientProfileList.Select(
-                u => new PatientProfileDto(u.Id,
+            profileDtoList = await query
+                .Select(u => new PatientProfileDto(u.Id,
                     u.ProfileType,
                     u.FirstName,
                     u.MiddleName,
@@ -42,9 +52,16 @@ public class GetPatientProfilesListQueryHandler : IRequestHandler<GetPatientProf
                     u.DateOfBirth,
                     u.Status,
                     u.CreateDateTime))
-                .ToList();
+                .ToListAsync(cancellationToken);
 
-            response.Data = profileDtoList;
+            response.Data = new FilteredDataList<PatientProfileDto>
+            {
+                Data = profileDtoList,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                TotalRecords = totalRecords,
+                TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize)
+            };
 
             if (response.Data is not null)
             {

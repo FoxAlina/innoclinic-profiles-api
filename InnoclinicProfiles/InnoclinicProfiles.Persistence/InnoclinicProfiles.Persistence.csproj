@@ -14,7 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\InnoclinicProfiles.Application\InnoclinicProfiles.Application.csproj" />
-    <ProjectReference Include="..\InnoclinicProfiles.Inrfastructure\InnoclinicProfiles.Inrfastructure.csproj" />
+    <ProjectReference Include="..\InnoclinicProfiles.Inrfastructure\InnoclinicProfiles.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

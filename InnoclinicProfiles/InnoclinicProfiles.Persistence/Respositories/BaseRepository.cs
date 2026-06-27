@@ -1,4 +1,5 @@
-﻿using InnoclinicProfiles.Application.Interfaces;
+﻿using InnoclinicProfiles.Application.Common.FilteringOptions;
+using InnoclinicProfiles.Application.Interfaces;
 using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Domain.Common;
 using InnoclinicProfiles.Domain.Entities;
@@ -79,6 +80,11 @@ public class BaseRepository<T> : IBaseRepository<T>, IDisposable where T : BaseE
     }
 
     public virtual Task<bool> IdsExistAsync(List<Guid> ids)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<IQueryable<T>> GetAllFilteredAsync(QueryFilter queryFilter, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
     }

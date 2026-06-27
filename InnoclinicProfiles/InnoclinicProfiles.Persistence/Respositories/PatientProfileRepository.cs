@@ -1,6 +1,9 @@
+using InnoclinicProfiles.Application.Common.FilteringOptions;
 using InnoclinicProfiles.Application.Interfaces;
 using InnoclinicProfiles.Application.Interfaces.Repositories;
 using InnoclinicProfiles.Domain.Entities;
+using InnoclinicProfiles.Domain.Extensions;
+using InnoclinicProfiles.Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace InnoclinicProfiles.Persistence.Respositories;
@@ -64,5 +67,22 @@ public class PatientProfileRepository : BaseRepository<PatientProfile>, IPatient
     public override void Update(PatientProfile patientProfile)
     {
         _dbContext.PatientProfiles.Entry(patientProfile).State = EntityState.Modified;
+    }
+
+    public async Task<IQueryable<PatientProfile>> GetAllFilteredAsync(QueryFilter queryFilter, CancellationToken cancellationToken = default)
+    {
+        var pageNumber = Math.Max(1, queryFilter.PageNumber);
+        var pageSize = Math.Clamp(queryFilter.PageSize, 1, 50);
+
+        var query = _dbContext.PatientProfiles.AsNoTracking().AsQueryable();
+
+        query = query.ApplySearch<PatientProfile>(queryFilter.Search, queryFilter.SearchBy);
+
+        query = query.ApplySort(
+            string.IsNullOrWhiteSpace(queryFilter.SortBy) ? "Name" : queryFilter.SortBy);
+
+        query = query.ApplyPagination(pageNumber, pageSize);
+
+        return query;
     }
 }
